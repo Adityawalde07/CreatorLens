@@ -128,6 +128,34 @@ vi.mock("./lib/api", () => ({
       if (url?.startsWith("/charts/")) {
         return Promise.resolve({ data: new Blob(["png"], { type: "image/png" }) });
       }
+      if (url === "/conversations") {
+        return Promise.resolve({ data: [{ id: "c1", title: "Creator Assistant", language: "en" }] });
+      }
+      if (url === "/conversations/c1") {
+        return Promise.resolve({
+          data: {
+            conversation: { id: "c1", title: "Creator Assistant", language: "en" },
+            messages: [],
+            suggested_questions: ["Why did my views change?"],
+          },
+        });
+      }
+      if (url === "/genai/usage") {
+        return Promise.resolve({ data: { total_tokens: 120, monthly_quota: 50000 } });
+      }
+      if (url === "/recommendations") {
+        return Promise.resolve({
+          data: [
+            {
+              id: "r1",
+              kind: "titles",
+              text: "3 Mistakes Beginners Make With Camera Settings",
+              why: "Based on your top video.",
+              status: "new",
+            },
+          ],
+        });
+      }
       return Promise.reject(new Error("Unauthorized"));
     }),
     post: vi.fn(),
@@ -187,5 +215,23 @@ describe("App shell and M2 views", () => {
     expect(await screen.findByText("Channel Health Score")).toBeInTheDocument();
     expect(await screen.findByText("How is this calculated?")).toBeInTheDocument();
     expect(await screen.findByText("Upload gaps stretched recently.")).toBeInTheDocument();
+  });
+
+  it("renders AI assistant chat and recommendations page", async () => {
+    window.history.pushState({}, "", "/assistant");
+    render(<App />);
+    expect(
+      await screen.findByText(/Hi! I am your AI Creator Assistant/)
+    ).toBeInTheDocument();
+    expect(await screen.findByText("Why did my views change?")).toBeInTheDocument();
+  });
+
+  it("renders recommendations tabs and items", async () => {
+    window.history.pushState({}, "", "/recommendations");
+    render(<App />);
+    expect(await screen.findByText("Personalized Recommendations")).toBeInTheDocument();
+    expect(
+      await screen.findByText("3 Mistakes Beginners Make With Camera Settings")
+    ).toBeInTheDocument();
   });
 });

@@ -21,8 +21,8 @@
 | **M2 Integrations** | D-1 to D-12, C-6, J-4, J-5 | `done` | Mock connect/sync/snapshots/CSV UI e2e; live clients unit-tested; error states |
 | **M3 Analytics and diagnosis** | E-1 to E-10, J-6, J-7 | `done` | Findings with evidence/confidence, heatmaps, Dashboard & AI Analytics API data |
 | **M4 Machine learning** | F-1 to F-13, F-14 guard | `done` | Chronological splits, leakage tests, beats baseline, data gates, model cards |
-| **M5 GenAI and assistant** | G-1 to G-12, J-8, J-9 | `in_progress` | Grounding check, CI eval set, prompt-injection & cross-user tests, quota, multilingual |
-| **M6 Growth system** | H-1 to H-11, C-7, B-10, J-10 to J-12 | `pending` | Recommendation outcomes, learning path, experiments, calendar, benchmarks, PDF, export/delete |
+| **M5 GenAI and assistant** | G-1 to G-12, J-8, J-9 | `done` | Grounding check, CI eval set, prompt-injection & cross-user tests, quota, multilingual |
+| **M6 Growth system** | H-1 to H-11, C-7, B-10, J-10 to J-12 | `in_progress` | Recommendation outcomes, learning path, experiments, calendar, benchmarks, PDF, export/delete |
 | **M7 Hardening and release prep** | J-3, J-13 to J-16, K-1 to K-7, L-1 to L-4 | `pending` | Regression, S-01..S-21, load scripts, backup/restore, a11y, Playwright, `make verify` |
 
 ## Decisions
@@ -35,11 +35,11 @@
 - Docker Desktop / PostgreSQL / Redis are not installed on this Windows host, so `docker compose up` and live Postgres RLS execution cannot be run locally without Docker. All Docker/Compose/Postgres/RLS code and tests will be written completely and verified via syntax/config checks and local test suites.
 
 ## Current Task Plan
-M4 Machine learning complete and verified (34 backend tests, 6 frontend tests, 48 OpenAPI routes). Starting M5 (GenAI and assistant: G-1..G-12, J-8, J-9):
-- G-1, G-2: Provider-agnostic LLM client (`fake` deterministic default + `anthropic`, `openai`, `gemini` HTTP adapters reading `LLM_MODEL_DEFAULT`/`LLM_MODEL_FAST` from env), retries, timeouts, per-user AI quota enforcement (`ai_usage`), and versioned prompt templates under `app/modules/genai/prompts/`.
-- G-3..G-5, G-12: Grounded generators for titles, descriptions, tags, ideas, thumbnail tips, posting-time suggestions (from heatmap data with caveats), and weekly brief.
-- G-6..G-10: Read-only Assistant tools scoped strictly to session `user_id`, streaming SSE/chunked responses, numeric grounding check + banned-claim filter (`guaranteed`, `go viral`, etc.), multilingual EN/HI/MR/Hinglish replies, and comment analysis with prompt-injection delimiting.
-- G-11: 50+ case evaluation set (`backend/tests/eval/assistant.jsonl`) run in CI with `fake` provider.
-- J-8, J-9: AI Assistant chat page (suggested data-driven questions, language selector, evidence chips, streaming) and Recommendations page (All / Title & Tags / Thumbnail / Description / Posting Time tabs with Use, Copy, Save to plan).
+M5 GenAI and assistant complete and verified (39 backend tests including 54 eval cases, 8 frontend tests, 63 OpenAPI routes). Starting M6 (Growth system: H-1..H-11, C-7, B-10, J-10..J-12):
+- H-1..H-3: Complete recommendation outcome measurement job (`measure_outcomes`) comparing treated period vs baseline & control set with causal caveats.
+- H-4..H-6: Goals CRUD + progress, 30-day Learning Path generator from findings + task reminders, Experiment Lab (create, log observation, close with control-group uncertainty analysis).
+- H-7..H-11: Benchmarking behind `FEATURE_BENCHMARKING` flag (`GET /benchmarks/{channel_id}`), Content Calendar CRUD, ReportLab PDF report generator (`POST /reports/generate`, signed/expiring download), Thumbnail analysis service (`POST /thumbnails/analyse` with Pillow image re-encoding & measurements-only rule), and secure upload validation.
+- C-7, B-10: Full user data export (`GET /me/export` JSON/CSV), account deletion (`DELETE /me` + `retention_purge` Celery job), and optional Google sign-in behind `FEATURE_GOOGLE_SIGNIN`.
+- J-10..J-12: Growth Tracking page, Learning Path & Calendar page, Benchmarks & Reports page (+ Thumbnail analyser).
 
-Last completed task: M4 (F-1..F-13, F-14 guard)
+Last completed task: M5 (G-1..G-12, J-8, J-9)
