@@ -9,6 +9,9 @@ from app.core.config import get_settings
 from app.core.constants import API_PREFIX, PRODUCT_NAME
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
+from app.core.security import SecurityHeadersMiddleware
+from app.modules.auth.router import auth_router, me_router
+from app.modules.system.demo_router import demo_router
 from app.modules.system.router import router as system_router
 
 
@@ -24,6 +27,7 @@ def create_app() -> FastAPI:
         openapi_url="/openapi.json",
     )
 
+    app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins_list,
@@ -34,9 +38,14 @@ def create_app() -> FastAPI:
 
     register_exception_handlers(app)
 
-    # Expose system health endpoints both at /api/v1/* (per architecture.md) and root
+    # System routes at /api/v1/* and root
     app.include_router(system_router, prefix=API_PREFIX)
     app.include_router(system_router)
+
+    # Feature module routers under /api/v1
+    app.include_router(auth_router, prefix=API_PREFIX)
+    app.include_router(me_router, prefix=API_PREFIX)
+    app.include_router(demo_router, prefix=API_PREFIX)
 
     return app
 
