@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -16,6 +16,7 @@ from app.modules.analytics.service import get_analytics_overview
 from app.modules.auth.deps import get_current_user
 from app.modules.auth.models import User
 from app.modules.tracking.models import Recommendation, RecommendationOutcome
+from app.modules.tracking.outcomes import measure_recommendation_outcome
 
 tracking_router = APIRouter(prefix="/recommendations", tags=["recommendations"])
 
@@ -148,3 +149,20 @@ def get_recommendation_outcome(
             "measured_at": outcome.measured_at,
         },
     }
+
+
+@tracking_router.post("/{rec_id}/measure")
+def trigger_measure_outcome(
+    rec_id: str,
+    window_days: int = Query(default=14, ge=1, le=90),
+    force_window_complete: bool = Query(default=False),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return measure_recommendation_outcome(
+        db,
+        user_id=user.id,
+        recommendation_id=rec_id,
+        window_days=window_days,
+        force_window_complete=force_window_complete,
+    )

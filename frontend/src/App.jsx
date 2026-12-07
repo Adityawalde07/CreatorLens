@@ -11,10 +11,14 @@ import AssistantPage from "./pages/AssistantPage";
 import AuthPage from "./pages/AuthPage";
 import ConnectionsPage from "./pages/ConnectionsPage";
 import DashboardPage from "./pages/DashboardPage";
+import ExperimentsPage from "./pages/ExperimentsPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import GrowthTrackingPage from "./pages/GrowthTrackingPage";
+import LearningPathPage from "./pages/LearningPathPage";
 import ModuleRouteView from "./pages/ModuleRouteView";
 import OnboardingPage from "./pages/OnboardingPage";
 import RecommendationsPage from "./pages/RecommendationsPage";
+import ReportsPage from "./pages/ReportsPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
 
@@ -172,10 +176,7 @@ export default function App() {
               path="/growth"
               element={
                 <ProtectedRoute>
-                  <ModuleRouteView
-                    title="Growth Tracking"
-                    subtitle="Goals, recommendation outcomes, and observed changes"
-                  />
+                  <GrowthTrackingPage />
                 </ProtectedRoute>
               }
             />
@@ -183,10 +184,7 @@ export default function App() {
               path="/learning"
               element={
                 <ProtectedRoute>
-                  <ModuleRouteView
-                    title="Learning Path"
-                    subtitle="Your 30-day personalized improvement plan"
-                  />
+                  <LearningPathPage />
                 </ProtectedRoute>
               }
             />
@@ -194,10 +192,7 @@ export default function App() {
               path="/experiments"
               element={
                 <ProtectedRoute>
-                  <ModuleRouteView
-                    title="Experiment Lab"
-                    subtitle="Log hypotheses and compare treated vs control videos"
-                  />
+                  <ExperimentsPage />
                 </ProtectedRoute>
               }
             />
@@ -205,10 +200,7 @@ export default function App() {
               path="/reports"
               element={
                 <ProtectedRoute>
-                  <ModuleRouteView
-                    title="Calendar & Reports"
-                    subtitle="Content schedule and downloadable PDF reports"
-                  />
+                  <ReportsPage />
                 </ProtectedRoute>
               }
             />

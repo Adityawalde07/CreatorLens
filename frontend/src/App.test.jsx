@@ -156,6 +156,61 @@ vi.mock("./lib/api", () => ({
           ],
         });
       }
+      if (url === "/goals") {
+        return Promise.resolve({
+          data: [{ id: "g1", metric: "views", target: 10000, current_value: 6420, progress_pct: 64.2 }],
+        });
+      }
+      if (url === "/learning/plan") {
+        return Promise.resolve({
+          data: {
+            title: "30-Day Personalized Creator Plan",
+            tasks: [{ id: "t1", week: 1, task: "Tighten first 20 seconds", status: "pending" }],
+          },
+        });
+      }
+      if (url === "/experiments") {
+        return Promise.resolve({
+          data: [
+            {
+              id: "e1",
+              hypothesis: "Shorter titles lift CTR",
+              change: "Under 45 chars",
+              status: "active",
+              before: { sample_size: 6, median_views: 840 },
+              caveat: "Control group uses untouched videos.",
+            },
+          ],
+        });
+      }
+      if (url === "/calendar/items") {
+        return Promise.resolve({
+          data: [
+            {
+              id: "cal1",
+              title: "Lighting Breakdown",
+              platform: "youtube",
+              scheduled_at: "2026-12-20T14:00:00Z",
+              status: "planned",
+            },
+          ],
+        });
+      }
+      if (url === "/reports") {
+        return Promise.resolve({
+          data: [
+            {
+              id: "rep1",
+              period: "weekly",
+              created_at: "2026-12-01T12:00:00Z",
+              download_url: "/api/v1/reports/rep1/download?exp=999&sig=abc",
+            },
+          ],
+        });
+      }
+      if (url?.startsWith("/benchmarks/")) {
+        return Promise.reject(new Error("Feature disabled"));
+      }
       return Promise.reject(new Error("Unauthorized"));
     }),
     post: vi.fn(),
@@ -233,5 +288,34 @@ describe("App shell and M2 views", () => {
     expect(
       await screen.findByText("3 Mistakes Beginners Make With Camera Settings")
     ).toBeInTheDocument();
+  });
+
+  it("renders growth tracking goals and recommendation outcomes", async () => {
+    window.history.pushState({}, "", "/growth");
+    render(<App />);
+    expect(await screen.findByText("Creator Goals")).toBeInTheDocument();
+    expect(await screen.findByText("Recommendation Outcomes & Observed Changes")).toBeInTheDocument();
+  });
+
+  it("renders learning path and experiments lab", async () => {
+    window.history.pushState({}, "", "/learning");
+    render(<App />);
+    expect(await screen.findByText("30-Day Personalized Creator Plan")).toBeInTheDocument();
+    expect(await screen.findByText("Tighten first 20 seconds")).toBeInTheDocument();
+  });
+
+  it("renders experiment lab hypotheses", async () => {
+    window.history.pushState({}, "", "/experiments");
+    render(<App />);
+    expect(await screen.findByText("Start a New Experiment")).toBeInTheDocument();
+    expect(await screen.findByText("Shorter titles lift CTR")).toBeInTheDocument();
+  });
+
+  it("renders calendar, reports, and thumbnail readability analyser", async () => {
+    window.history.pushState({}, "", "/reports");
+    render(<App />);
+    expect(await screen.findByText("PDF Performance Reports")).toBeInTheDocument();
+    expect(await screen.findByText("Lighting Breakdown")).toBeInTheDocument();
+    expect(await screen.findByText("Thumbnail Readability Analyser")).toBeInTheDocument();
   });
 });
