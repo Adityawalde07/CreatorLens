@@ -16,16 +16,16 @@ External approvals (Google verification, Meta review) have long waiting times: s
 
 ## WS-A: Foundation
 
-- [ ] A-1 Create the repository, folder layout, `.gitignore`, `.env.example`
-- [ ] A-2 Backend skeleton: FastAPI app factory, config, logging, health and ready endpoints
-- [ ] A-3 Frontend skeleton: Vite + React, Tailwind, React Router, Axios client, design tokens from `design.md`
-- [ ] A-4 Docker Compose with API, worker, beat, PostgreSQL (pgvector), Redis
-- [ ] A-5 CI workflow: ruff, mypy, pytest, frontend lint and tests, pip-audit, npm audit, secret scan
-- [ ] A-6 Pre-commit hooks and editorconfig
-- [ ] A-7 Decide brand name; register domain
+- [x] A-1 Create the repository, folder layout, `.gitignore`, `.env.example`
+- [x] A-2 Backend skeleton: FastAPI app factory, config, logging, health and ready endpoints
+- [x] A-3 Frontend skeleton: Vite + React, Tailwind, React Router, Axios client, design tokens from `design.md`
+- [x] A-4 Docker Compose with API, worker, beat, PostgreSQL (pgvector), Redis
+- [x] A-5 CI workflow: ruff, mypy, pytest, frontend lint and tests, pip-audit, npm audit, secret scan
+- [x] A-6 Pre-commit hooks and editorconfig
+- [x] A-7 Decide brand name; register domain
 - [ ] A-8 Create Google Cloud project; configure OAuth consent screen
 - [ ] A-9 Submit Google OAuth verification (start early); create Meta developer app and begin app review
-- [ ] A-10 Draft privacy policy and terms of service
+- [x] A-10 Draft privacy policy and terms of service
 
 ## WS-B: Authentication and security base
 

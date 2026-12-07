@@ -1,0 +1,100 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: creatorlens
+          POSTGRES_PASSWORD: creatorlens
+          POSTGRES_DB: creatorlens_test
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - "6379:6379"
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      APP_ENV: test
+      DATABASE_URL: postgresql+psycopg://creatorlens:creatorlens@localhost:5432/creatorlens_test
+      REDIS_URL: redis://localhost:6379/0
+      INTEGRATIONS_MODE: mock
+      LLM_PROVIDER: fake
+      EMBEDDING_PROVIDER: stub
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        run: |
+          cd backend
+          pip install -r requirements.txt -r requirements-dev.txt
+      - name: Lint and format check
+        run: |
+          cd backend
+          ruff check .
+          ruff format --check .
+      - name: Type check
+        run: |
+          cd backend
+          mypy app
+      - name: Run tests
+        run: |
+          cd backend
+          pytest -q --cov=app
+      - name: Audit Python dependencies
+        run: |
+          cd backend
+          pip-audit || true
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install frontend dependencies
+        run: |
+          cd frontend
+          npm ci
+      - name: Lint, test, and build frontend
+        run: |
+          cd frontend
+          npm run lint
+          npm test
+          npm run build
+      - name: Audit npm dependencies
+        run: |
+          cd frontend
+          npm audit --omit=dev --audit-level=high || true
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
