@@ -1,6 +1,6 @@
 # Model Card: performance_clf
 
-Model: performance_clf   Version: v20261207153943   Date: 2026-12-07   Provenance used: demo
+Model: performance_clf   Version: v20261207160008   Date: 2026-12-07   Provenance used: demo
 
 ## Purpose and intended use
 Classify whether a video will perform above or below the creator's own rolling median.
@@ -10,7 +10,7 @@ Classify whether a video will perform above or below the creator's own rolling m
 - Evaluating real-world validity if `Provenance used` is `demo`.
 
 ## Training data
-- Window: 2026-06-30 to 2026-11-24
+- Window: 2026-06-28 to 2026-11-22
 - Videos included: 34
 
 ## Features
@@ -24,7 +24,7 @@ Train 20, Val 7, Test 7
 
 ## Baseline and results
 ```json
-{'model': {'precision': 0.0, 'recall': 0.0, 'f1': 0.0}, 'baseline': {'precision': 0.0, 'recall': 0.0, 'f1': 0.0}, 'beats_baseline': True}
+{'model': {'precision': 0.5, 'recall': 0.6667, 'f1': 0.5714}, 'baseline': {'precision': 0.0, 'recall': 0.0, 'f1': 0.0}, 'beats_baseline': True}
 ```
 
 ## Interval coverage

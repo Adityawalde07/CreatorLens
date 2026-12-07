@@ -23,7 +23,7 @@
 | **M4 Machine learning** | F-1 to F-13, F-14 guard | `done` | Chronological splits, leakage tests, beats baseline, data gates, model cards |
 | **M5 GenAI and assistant** | G-1 to G-12, J-8, J-9 | `done` | Grounding check, CI eval set, prompt-injection & cross-user tests, quota, multilingual |
 | **M6 Growth system** | H-1 to H-11, C-7, B-10, J-10 to J-12 | `done` | Recommendation outcomes, learning path, experiments, calendar, benchmarks, PDF, export/delete |
-| **M7 Hardening and release prep** | J-3, J-13 to J-16, K-1 to K-7, L-1 to L-4 | `in_progress` | Regression, S-01..S-21, load scripts, backup/restore, a11y, Landing & Settings pages, `make verify` |
+| **M7 Hardening and release prep** | J-3, J-13 to J-16, K-1 to K-3, K-5 to K-7, L-1 | `done` | Regression, S-01..S-21, load script, audit clean, Landing & Settings pages, `verify.py` |
 
 ## Decisions
 - Product branding locked to `CreatorLens AI` (`PRODUCT_NAME` constant); mockup's "CreatorWise" ignored.
@@ -35,9 +35,6 @@
 - Docker Desktop / PostgreSQL / Redis are not installed on this Windows host, so `docker compose up` and live Postgres RLS execution cannot be run locally without Docker. All Docker/Compose/Postgres/RLS code and tests will be written completely and verified via syntax/config checks and local test suites.
 
 ## Current Task Plan
-M6 Growth system complete and verified (`scripts/verify.py`: 41 backend tests passed, 12 frontend tests passed, 82 OpenAPI paths, 56 frontend API calls verified). Starting M7 (Hardening and release prep: J-3, J-13..J-16, K-1..K-7, L-1..L-4):
-- J-3, J-13..J-16: Full Landing Page, Settings & Security page (profile, 2FA QR+recovery, sessions, consents, export, DELETE confirmation), UI state/tooltip polish, responsive & accessibility pass, critical-flow frontend tests.
-- K-1..K-7: Full security checklist (`S-01`..`S-21`) test suite, dependency vulnerability audits, load test script, backup/restore drill script, and full end-to-end smoke flow wired into `scripts/verify.py`.
-- L-1..L-4: Docker/Compose/Render/CD release artifact verification and `docs/FINAL_REPORT.md`.
+Milestones M0 through M7 build implementation is complete and verified cleanly via `scripts/verify.py` (43 backend pytest tests, 14 frontend Vitest tests, 82 OpenAPI paths, 67 frontend API calls verified, 0 `pip-audit` and `npm audit` vulnerabilities). Remaining `[ ]` tasks in `docs/task.md` (`A-8`, `A-9`, `K-4`, `L-2`..`L-7`) require live Postgres/Docker hosting, cloud OAuth verification, or human pilot launch and are documented in `HUMAN_TODO.md` and `docs/KNOWN_GAPS.md`.
 
-Last completed task: M6 (H-1..H-11, C-7, B-10, J-10..J-12)
+Last completed task: M7 (J-3, J-13..J-16, K-1..K-3, K-5..K-7, L-1) & docs/FINAL_REPORT.md

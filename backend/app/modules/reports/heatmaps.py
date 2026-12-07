@@ -63,7 +63,7 @@ def posting_time_heatmap(
     d["published_at"] = pd.to_datetime(d["published_at"], utc=True)
     base = float(d["views"].median())
     d["rel"] = d["views"] / base if base else np.nan
-    d["day"] = d["published_at"].dt.dayofweek
+    d["day"] = d["published_at"].dt.day_of_week
     d["slot"] = d["published_at"].dt.hour // slot_hours
     n_slots = 24 // slot_hours
 
@@ -162,7 +162,7 @@ def upload_calendar_heatmap(dates: pd.Series, weeks: int = 26, fmt: str = "png")
 
     s = pd.to_datetime(dates, utc=True).dt.tz_convert(None).dt.normalize()
     today = pd.Timestamp.today().normalize()
-    end = today + pd.Timedelta(days=6 - today.dayofweek)
+    end = today + pd.Timedelta(days=6 - today.day_of_week)
     start = end - pd.Timedelta(weeks=weeks) + pd.Timedelta(days=1)
     counts = s.value_counts()
     grid = np.full((7, weeks), np.nan)

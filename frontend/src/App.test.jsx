@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { PRODUCT_NAME } from "./lib/constants";
@@ -211,9 +211,32 @@ vi.mock("./lib/api", () => ({
       if (url?.startsWith("/benchmarks/")) {
         return Promise.reject(new Error("Feature disabled"));
       }
+      if (url === "/auth/sessions") {
+        return Promise.resolve({
+          data: [
+            {
+              id: "sess1",
+              user_agent: "Chrome Test",
+              created_at: "2026-12-01T10:00:00Z",
+              expires_at: "2026-12-31T10:00:00Z",
+              revoked_at: null,
+              is_current: true,
+            },
+          ],
+        });
+      }
+      if (url === "/me/consents") {
+        return Promise.resolve({
+          data: [
+            { type: "analytics_sync", granted: true, version: "v1.0", at: "2026-12-01T00:00:00Z" },
+            { type: "model_training", granted: false, version: "v1.0", at: "2026-12-01T00:00:00Z" },
+          ],
+        });
+      }
       return Promise.reject(new Error("Unauthorized"));
     }),
     post: vi.fn(),
+    put: vi.fn(() => Promise.resolve({ data: [] })),
     patch: vi.fn(),
     delete: vi.fn(),
   },
@@ -317,5 +340,27 @@ describe("App shell and M2 views", () => {
     expect(await screen.findByText("PDF Performance Reports")).toBeInTheDocument();
     expect(await screen.findByText("Lighting Breakdown")).toBeInTheDocument();
     expect(await screen.findByText("Thumbnail Readability Analyser")).toBeInTheDocument();
+  });
+
+  it("renders landing page workflow pillars and honest data guarantees", async () => {
+    window.history.pushState({}, "", "/");
+    render(<App />);
+    expect(await screen.findByText("One honest closed loop for creator growth")).toBeInTheDocument();
+    expect(screen.getByText("Official OAuth Only")).toBeInTheDocument();
+    expect(screen.getByText("Full Data Control")).toBeInTheDocument();
+  });
+
+  it("renders settings & security with 2FA, sessions, consents, and DELETE guard", async () => {
+    window.history.pushState({}, "", "/settings");
+    render(<App />);
+    expect(await screen.findByText("Creator Profile")).toBeInTheDocument();
+    expect(screen.getByText("Two-Factor Authentication (TOTP)")).toBeInTheDocument();
+    expect(await screen.findByText(/Chrome Test/)).toBeInTheDocument();
+
+    const deleteBtn = screen.getByRole("button", { name: /Permanently Delete Account/i });
+    expect(deleteBtn).toBeDisabled();
+    const confirmInput = screen.getByLabelText(/Type DELETE to confirm account deletion/i);
+    fireEvent.change(confirmInput, { target: { value: "DELETE" } });
+    expect(deleteBtn).not.toBeDisabled();
   });
 });
