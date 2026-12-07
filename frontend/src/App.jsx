@@ -6,8 +6,10 @@ import { DemoBadge } from "./components/ui/StateViews";
 import { AuthProvider } from "./context/AuthContext";
 import api from "./lib/api";
 import { PRODUCT_NAME } from "./lib/constants";
+import AnalyticsPage from "./pages/AnalyticsPage";
 import AuthPage from "./pages/AuthPage";
 import ConnectionsPage from "./pages/ConnectionsPage";
+import DashboardPage from "./pages/DashboardPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ModuleRouteView from "./pages/ModuleRouteView";
 import OnboardingPage from "./pages/OnboardingPage";
@@ -136,10 +138,7 @@ export default function App() {
               path="/dashboard"
               element={
                 <ProtectedRoute>
-                  <ModuleRouteView
-                    title="Dashboard"
-                    subtitle="Channel overview, recent trends, and next steps"
-                  />
+                  <DashboardPage />
                 </ProtectedRoute>
               }
             />
@@ -147,10 +146,7 @@ export default function App() {
               path="/analytics"
               element={
                 <ProtectedRoute>
-                  <ModuleRouteView
-                    title="AI Analytics"
-                    subtitle="Detailed findings, evidence, and heatmaps"
-                  />
+                  <AnalyticsPage />
                 </ProtectedRoute>
               }
             />

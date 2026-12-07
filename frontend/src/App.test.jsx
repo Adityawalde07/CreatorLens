@@ -54,6 +54,80 @@ vi.mock("./lib/api", () => ({
           },
         });
       }
+      if (url?.startsWith("/analytics/overview")) {
+        return Promise.resolve({
+          data: {
+            channel: {
+              id: "ch1",
+              platform: "youtube",
+              handle: "@asha",
+              title: "Asha Tech (Demo data)",
+              followers: 692,
+              total_views: 44280,
+              last_synced_at: "2026-12-01T00:00:00Z",
+            },
+            is_demo: true,
+            provenance: "demo",
+            period_days: 28,
+            current: {
+              views: 6420,
+              likes: 348,
+              comments: 54,
+              shares: 20,
+              saves: 0,
+              engagement_rate: 0.062,
+              avg_ctr: 0.042,
+              avg_view_duration_s: 190,
+              uploads_count: 6,
+            },
+            previous: { views: 7800, likes: 400, comments: 60, engagement_rate: 0.059 },
+            views_change_pct: -17.7,
+            trend: "declining",
+            platform_note: "Platforms kept separate.",
+            format_split: [],
+            top_content: [{ id: "v1", title: "Lighting Test", kind: "video", views: 1400, ctr: 0.052 }],
+            worst_content: [],
+          },
+        });
+      }
+      if (url?.startsWith("/analytics/timeseries")) {
+        return Promise.resolve({
+          data: { points: [{ date: "2026-11-28", views: 400, followers: 690, likes: 22 }] },
+        });
+      }
+      if (url?.startsWith("/analytics/content")) {
+        return Promise.resolve({ data: [] });
+      }
+      if (url?.startsWith("/findings")) {
+        return Promise.resolve({
+          data: {
+            is_demo: true,
+            health_score: {
+              total_score: 72,
+              label: "Good Performance",
+              how_is_this_calculated: "Equal 25-point pillars.",
+              components: [
+                { name: "Upload Consistency", score: 16, max_score: 25, summary: "Max gap 19d" },
+              ],
+            },
+            findings: [
+              {
+                id: "f1",
+                problem: "Upload gaps stretched recently.",
+                confidence: "high",
+                evidence: { max_gap_days: 19 },
+                possible_cause: "Long gap",
+                action: "Aim for weekly schedule.",
+                monitor_metric: "upload_gap_days",
+                status: "open",
+              },
+            ],
+          },
+        });
+      }
+      if (url?.startsWith("/charts/")) {
+        return Promise.resolve({ data: new Blob(["png"], { type: "image/png" }) });
+      }
       return Promise.reject(new Error("Unauthorized"));
     }),
     post: vi.fn(),
@@ -95,5 +169,23 @@ describe("App shell and M2 views", () => {
     expect(await screen.findByText("Connected Platforms")).toBeInTheDocument();
     expect(await screen.findByText("CSV Analytics Import")).toBeInTheDocument();
     expect(await screen.findByText("Platform Metric Availability")).toBeInTheDocument();
+  });
+
+  it("renders dashboard with views overview and findings", async () => {
+    window.history.pushState({}, "", "/dashboard");
+    render(<App />);
+    expect(await screen.findByText(/Welcome back, Asha/)).toBeInTheDocument();
+    expect(await screen.findByText("Views Overview")).toBeInTheDocument();
+  });
+
+  it("renders AI analytics with transparent health score and findings", async () => {
+    globalThis.URL.createObjectURL = vi.fn(() => "blob:mock-chart");
+    globalThis.URL.revokeObjectURL = vi.fn();
+
+    window.history.pushState({}, "", "/analytics");
+    render(<App />);
+    expect(await screen.findByText("Channel Health Score")).toBeInTheDocument();
+    expect(await screen.findByText("How is this calculated?")).toBeInTheDocument();
+    expect(await screen.findByText("Upload gaps stretched recently.")).toBeInTheDocument();
   });
 });

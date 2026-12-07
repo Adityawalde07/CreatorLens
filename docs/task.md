@@ -68,16 +68,16 @@ External approvals (Google verification, Meta review) have long waiting times: s
 
 ## WS-E: Analytics and diagnosis
 
-- [ ] E-1 Metric service: daily, weekly, monthly, period comparison
-- [ ] E-2 Best and worst content, trend detection
-- [ ] E-3 Health score with transparent components
-- [ ] E-4 Rules and statistics for findings: irregular uploads, low CTR, low retention, low engagement, declining views
-- [ ] E-5 Evidence builder and confidence scoring
-- [ ] E-6 Retention curve analysis: find drop-off point
-- [ ] E-7 Shorts versus long-form separation
-- [ ] E-8 Findings persistence, refresh job, finding status
-- [ ] E-9 Matplotlib heatmap service integrated with API (`/charts/*`) with per-user caching
-- [ ] E-10 Tests with known fixtures
+- [x] E-1 Metric service: daily, weekly, monthly, period comparison
+- [x] E-2 Best and worst content, trend detection
+- [x] E-3 Health score with transparent components
+- [x] E-4 Rules and statistics for findings: irregular uploads, low CTR, low retention, low engagement, declining views
+- [x] E-5 Evidence builder and confidence scoring
+- [x] E-6 Retention curve analysis: find drop-off point
+- [x] E-7 Shorts versus long-form separation
+- [x] E-8 Findings persistence, refresh job, finding status
+- [x] E-9 Matplotlib heatmap service integrated with API (`/charts/*`) with per-user caching
+- [x] E-10 Tests with known fixtures
 
 ## WS-F: Machine learning
 
@@ -132,8 +132,8 @@ External approvals (Google verification, Meta review) have long waiting times: s
 - [ ] J-3 Landing page
 - [x] J-4 Onboarding with skip
 - [x] J-5 Connections: connect, reconnect, disconnect, upload CSV
-- [ ] J-6 Dashboard
-- [ ] J-7 AI Analytics: finding cards, health breakdown, heatmaps
+- [x] J-6 Dashboard
+- [x] J-7 AI Analytics: finding cards, health breakdown, heatmaps
 - [ ] J-8 AI Assistant chat with evidence chips
 - [ ] J-9 Recommendations page
 - [ ] J-10 Growth Tracking: recommendation tracker, goals, experiments

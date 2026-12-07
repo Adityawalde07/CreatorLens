@@ -35,6 +35,19 @@ REQUIRED_PATHS_BY_MILESTONE = [
     "/api/v1/integrations/{account_id}/sync",
     "/api/v1/integrations/{account_id}",
     "/api/v1/uploads/csv",
+    "/api/v1/analytics/overview",
+    "/api/v1/analytics/timeseries",
+    "/api/v1/analytics/compare",
+    "/api/v1/analytics/content",
+    "/api/v1/analytics/content/{content_id}",
+    "/api/v1/analytics/retention/{content_id}",
+    "/api/v1/findings",
+    "/api/v1/findings/refresh",
+    "/api/v1/findings/{finding_id}",
+    "/api/v1/charts/posting-time",
+    "/api/v1/charts/correlation",
+    "/api/v1/charts/upload-calendar",
+    "/api/v1/charts/retention",
 ]
 
 

@@ -10,8 +10,11 @@ from app.core.constants import API_PREFIX, PRODUCT_NAME
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.security import SecurityHeadersMiddleware
+from app.modules.analytics.router import analytics_router
 from app.modules.auth.router import auth_router, me_router
+from app.modules.diagnosis.router import findings_router
 from app.modules.integrations.router import integrations_router, uploads_router
+from app.modules.reports.charts_router import charts_router
 from app.modules.system.demo_router import demo_router
 from app.modules.system.router import router as system_router
 
@@ -48,6 +51,9 @@ def create_app() -> FastAPI:
     app.include_router(me_router, prefix=API_PREFIX)
     app.include_router(integrations_router, prefix=API_PREFIX)
     app.include_router(uploads_router, prefix=API_PREFIX)
+    app.include_router(analytics_router, prefix=API_PREFIX)
+    app.include_router(findings_router, prefix=API_PREFIX)
+    app.include_router(charts_router, prefix=API_PREFIX)
     app.include_router(demo_router, prefix=API_PREFIX)
 
     return app
