@@ -64,7 +64,7 @@ CreatorLens AI is a web SaaS for beginner and growing creators. It connects thei
 | Documents (this set) | Complete |
 | UI mockup | Exists (9 pages); needs the corrections listed in `design.md` section 10 |
 | Heatmap module | `creatorlens_heatmaps.py` written and tested with demo data |
-| Code | M0..M5 complete & verified (Auth/RLS, Integrations, Analytics/Heatmaps, ML, GenAI/Assistant) |
+| Code | M0..M6 complete & verified (Auth/RLS, Integrations, Analytics/Heatmaps, ML, GenAI/Assistant, Growth/Reports/Privacy) |
 | Google verification | Pending user action (`HUMAN_TODO.md`) |
 | Meta app review | Pending user action (`HUMAN_TODO.md`) |
 
@@ -106,13 +106,15 @@ Add newest first.
 
 | Date | Change | Who |
 |---|---|---|
+| 2026-12-07 | Completed M6 Growth system (`H-1`..`H-11`, `C-7`, `B-10`, `J-10`..`J-12`) | Build Agent |
 | | Created documentation set (prd, architecture, design, rules, task, build, environment, deployment, release-checklist, rollback, memory) | |
 
 ## 10. Lessons and surprises
 
 Record anything that cost time or changed a plan, for example an API limitation, a failed approach, a security finding.
 
-- (none yet)
+- Frontend tests importing `LoadingState` instead of `LoadingSkeleton` triggered React ErrorBoundary; checked component exports first and fixed all M6 pages.
+- Random demo seed upload dates need explicit sorted-content split timestamps in outcome-measurement tests so RNG gap spacing never triggers unintended `insufficient_data`.
 
 ## 11. How to update this file
 

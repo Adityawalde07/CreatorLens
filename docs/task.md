@@ -38,7 +38,7 @@ External approvals (Google verification, Meta review) have long waiting times: s
 - [x] B-7 Rate limiting (per IP and per user), lockout backoff
 - [x] B-8 Security headers, strict CORS, CSP
 - [x] B-9 Audit log service
-- [ ] B-10 Google sign-in (optional)
+- [x] B-10 Google sign-in (optional)
 - [x] B-11 Tests: auth failures, brute force, tenant isolation
 
 ## WS-C: Database and data
@@ -49,7 +49,7 @@ External approvals (Google verification, Meta review) have long waiting times: s
 - [x] C-4 Indexes and constraints review
 - [x] C-5 Demo data generator (clearly flagged, separate from real data)
 - [x] C-6 CSV import with schema validation for YouTube and Instagram exports
-- [ ] C-7 Retention purge and deletion jobs; data export endpoint
+- [x] C-7 Retention purge and deletion jobs; data export endpoint
 
 ## WS-D: Platform integrations
 
@@ -113,17 +113,17 @@ External approvals (Google verification, Meta review) have long waiting times: s
 
 ## WS-H: Growth system
 
-- [ ] H-1 Recommendation lifecycle: new, accepted, done, measuring, result
-- [ ] H-2 Baseline capture when a recommendation is accepted
-- [ ] H-3 Outcome measurement job with control comparison and caveat
-- [ ] H-4 Goals CRUD and progress
-- [ ] H-5 Learning plan generator from findings (30 days), tasks, reminders
-- [ ] H-6 Experiment lab: create, track, close, analysis with uncertainty
-- [ ] H-7 Benchmarking: peer groups, public-data collection, method text
-- [ ] H-8 Content calendar CRUD
-- [ ] H-9 Report generation: weekly and monthly, PDF export
-- [ ] H-10 Thumbnail analysis service: dimensions, brightness, contrast, clutter, text readability, faces, colour
-- [ ] H-11 Secure upload handling for thumbnails and CSV
+- [x] H-1 Recommendation lifecycle: new, accepted, done, measuring, result
+- [x] H-2 Baseline capture when a recommendation is accepted
+- [x] H-3 Outcome measurement job with control comparison and caveat
+- [x] H-4 Goals CRUD and progress
+- [x] H-5 Learning plan generator from findings (30 days), tasks, reminders
+- [x] H-6 Experiment lab: create, track, close, analysis with uncertainty
+- [x] H-7 Benchmarking: peer groups, public-data collection, method text
+- [x] H-8 Content calendar CRUD
+- [x] H-9 Report generation: weekly and monthly, PDF export
+- [x] H-10 Thumbnail analysis service: dimensions, brightness, contrast, clutter, text readability, faces, colour
+- [x] H-11 Secure upload handling for thumbnails and CSV
 
 ## WS-J: Frontend
 
@@ -136,9 +136,9 @@ External approvals (Google verification, Meta review) have long waiting times: s
 - [x] J-7 AI Analytics: finding cards, health breakdown, heatmaps
 - [x] J-8 AI Assistant chat with evidence chips
 - [x] J-9 Recommendations page
-- [ ] J-10 Growth Tracking: recommendation tracker, goals, experiments
-- [ ] J-11 Learning path and calendar
-- [ ] J-12 Benchmarks and reports
+- [x] J-10 Growth Tracking: recommendation tracker, goals, experiments
+- [x] J-11 Learning path and calendar
+- [x] J-12 Benchmarks and reports
 - [ ] J-13 Settings and security: 2FA, sessions, consents, export, delete
 - [ ] J-14 Metric tooltips, all UI states, demo mode badge
 - [ ] J-15 Accessibility pass and responsive pass (360 px up)

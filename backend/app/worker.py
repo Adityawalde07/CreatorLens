@@ -43,6 +43,14 @@ celery_app.conf.update(
             "task": "app.worker.train_models_weekly",
             "schedule": crontab(minute=0, hour=3, day_of_week="sun"),
         },
+        "measure-outcomes-daily": {
+            "task": "app.worker.measure_outcomes_daily",
+            "schedule": crontab(minute=30, hour=3),
+        },
+        "retention-purge-daily": {
+            "task": "app.worker.retention_purge_daily",
+            "schedule": crontab(minute=0, hour=4),
+        },
     },
 )
 
@@ -126,3 +134,35 @@ def train_models_weekly() -> dict[str, int]:
     finally:
         db.close()
     return {"models_trained": trained}
+
+
+@celery_app.task(name="app.worker.measure_outcomes_daily")
+def measure_outcomes_daily() -> dict[str, int]:
+    """Daily check for measuring recommendations whose window has ended."""
+    from app.modules.tracking.models import Recommendation
+    from app.modules.tracking.outcomes import measure_recommendation_outcome
+
+    db = get_session_factory()()
+    measured = 0
+    try:
+        recs = list(db.scalars(select(Recommendation).where(Recommendation.status == "measuring")))
+        for r in recs:
+            res = measure_recommendation_outcome(db, user_id=r.user_id, recommendation_id=r.id)
+            if res.get("status") == "result":
+                measured += 1
+    finally:
+        db.close()
+    return {"outcomes_measured": measured}
+
+
+@celery_app.task(name="app.worker.retention_purge_daily")
+def retention_purge_daily() -> dict[str, int]:
+    """Daily retention policy purge."""
+    from app.modules.privacy.router import run_retention_purge
+
+    db = get_session_factory()()
+    try:
+        purged = run_retention_purge(db)
+    finally:
+        db.close()
+    return {"messages_purged": purged}
