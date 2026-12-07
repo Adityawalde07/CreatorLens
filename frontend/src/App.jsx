@@ -7,8 +7,10 @@ import { AuthProvider } from "./context/AuthContext";
 import api from "./lib/api";
 import { PRODUCT_NAME } from "./lib/constants";
 import AuthPage from "./pages/AuthPage";
+import ConnectionsPage from "./pages/ConnectionsPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ModuleRouteView from "./pages/ModuleRouteView";
+import OnboardingPage from "./pages/OnboardingPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
 
@@ -219,13 +221,18 @@ export default function App() {
               }
             />
             <Route
+              path="/onboarding"
+              element={
+                <ProtectedRoute>
+                  <OnboardingPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/connections"
               element={
                 <ProtectedRoute>
-                  <ModuleRouteView
-                    title="Connections"
-                    subtitle="Connect YouTube, Instagram, or upload CSV exports"
-                  />
+                  <ConnectionsPage />
                 </ProtectedRoute>
               }
             />

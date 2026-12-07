@@ -52,6 +52,7 @@ def seed_demo_channel_for_user(
     user_id: str,
     platform: str = "youtube",
     video_count: int = 34,
+    account_id: str | None = None,
 ) -> Channel:
     """Create a deterministic, clearly-flagged demo channel and historical snapshots for a user."""
     set_rls_user(db, user_id)
@@ -68,17 +69,34 @@ def seed_demo_channel_for_user(
     rng = random.Random(f"creatorlens-demo-{user_id}-{platform}")  # noqa: S311
     now = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
 
-    account = ConnectedAccount(
-        user_id=user_id,
-        platform=platform,
-        external_id=f"demo_{platform}_{user_id[:8]}",
-        scopes=["demo:read_only"],
-        status="active",
-        provenance="demo",
-        last_synced_at=now,
-    )
-    db.add(account)
-    db.flush()
+    account = None
+    if account_id:
+        account = db.scalar(
+            select(ConnectedAccount).where(
+                ConnectedAccount.id == account_id,
+                ConnectedAccount.user_id == user_id,
+            )
+        )
+    if account is None:
+        account = db.scalar(
+            select(ConnectedAccount).where(
+                ConnectedAccount.user_id == user_id,
+                ConnectedAccount.platform == platform,
+                ConnectedAccount.provenance == "demo",
+            )
+        )
+    if account is None:
+        account = ConnectedAccount(
+            user_id=user_id,
+            platform=platform,
+            external_id=f"demo_{platform}_{user_id[:8]}",
+            scopes=["demo:read_only"],
+            status="active",
+            provenance="demo",
+            last_synced_at=now,
+        )
+        db.add(account)
+        db.flush()
 
     handle = "@asha_learns_tech" if platform == "youtube" else "@rohan_reels_lab"
     title = "Asha Tech & Studio (Demo data)" if platform == "youtube" else "Rohan Reels (Demo data)"

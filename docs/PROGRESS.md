@@ -18,8 +18,8 @@
 |---|---|---|---|
 | **M0 Foundation** | A-1 to A-7, A-10 | `done` | Compose, `/health` & `/ready`, lint/types/tests, frontend build, CI valid |
 | **M1 Auth, database, security base** | B-1 to B-9, B-11, C-1 to C-5, J-1, J-2 | `done` | Auth flows, RLS, tenant isolation tests, token vault, up/down migrations |
-| **M2 Integrations** | D-1 to D-12, C-6, J-4, J-5 | `in_progress` | Mock connect/sync/snapshots/CSV UI e2e; live clients unit-tested; error states |
-| **M3 Analytics and diagnosis** | E-1 to E-10, J-6, J-7 | `pending` | Findings with evidence/confidence, heatmaps, Dashboard & AI Analytics API data |
+| **M2 Integrations** | D-1 to D-12, C-6, J-4, J-5 | `done` | Mock connect/sync/snapshots/CSV UI e2e; live clients unit-tested; error states |
+| **M3 Analytics and diagnosis** | E-1 to E-10, J-6, J-7 | `in_progress` | Findings with evidence/confidence, heatmaps, Dashboard & AI Analytics API data |
 | **M4 Machine learning** | F-1 to F-13, F-14 guard | `pending` | Chronological splits, leakage tests, beats baseline, data gates, model cards |
 | **M5 GenAI and assistant** | G-1 to G-12, J-8, J-9 | `pending` | Grounding check, CI eval set, prompt-injection & cross-user tests, quota, multilingual |
 | **M6 Growth system** | H-1 to H-11, C-7, B-10, J-10 to J-12 | `pending` | Recommendation outcomes, learning path, experiments, calendar, benchmarks, PDF, export/delete |
@@ -35,11 +35,11 @@
 - Docker Desktop / PostgreSQL / Redis are not installed on this Windows host, so `docker compose up` and live Postgres RLS execution cannot be run locally without Docker. All Docker/Compose/Postgres/RLS code and tests will be written completely and verified via syntax/config checks and local test suites.
 
 ## Current Task Plan
-M1 Auth, database, and security base complete and verified (19 backend tests, 2 frontend tests, Alembic up/down/check clean). Starting M2 (Platform integrations):
-- D-1..D-5: Generic OAuth with state+PKCE, YouTube OAuth + Data API v3 + Analytics API live clients (unit-tested with respx fixtures) + mock mode, Redis token-bucket quota manager.
-- D-6..D-11: Resumable initial sync, incremental sync, daily snapshot Celery tasks, metric availability map, Instagram OAuth/Insights behind `FEATURE_INSTAGRAM`, disconnect (revoke + keep/delete choice).
-- C-6: CSV import with schema validation for YouTube and Instagram exports.
-- D-12: Integration tests with recorded fixtures & failure cases (expired, revoked, quota, tenant isolation).
-- J-4, J-5: Onboarding wizard (with Skip & TikTok "Coming soon") and Connections page (connect, reconnect, disconnect, sync, CSV upload).
+M2 Platform integrations complete and verified (26 backend tests, 4 frontend tests, 27 OpenAPI routes, 19 frontend API calls). Starting M3 (Analytics and diagnosis):
+- E-1..E-2, E-7: Deterministic `analytics` service (daily/weekly/monthly, period comparison, best/worst content, trend detection, Shorts vs long-form separation, separate per-platform definitions).
+- E-3..E-6, E-8: `diagnosis` rules + stats engine (irregular uploads, low CTR, low retention + drop-off point, low engagement, declining views), evidence builder, confidence scoring, transparent health score breakdown, findings persistence & refresh.
+- E-9: Adapt `docs/creatorlens_heatmaps.py` into `backend/app/modules/reports/heatmaps.py` and expose `/api/v1/charts/*` with per-user caching and sparse-cell greying.
+- E-10: Fixture tests for steady/irregular/declining/low-CTR channels + tenant isolation + chart rendering.
+- J-6, J-7: Dashboard page (overview KPIs, Recharts views trend, top content, health summary, quick actions) and AI Analytics page (Overview/YouTube/Instagram/Content/Audience tabs, Finding cards, health score modal/explanation, heatmaps).
 
-Last completed task: M1 (B-1..B-9, B-11, C-1..C-5, J-1, J-2)
+Last completed task: M2 (C-6, D-1..D-12, J-4, J-5)

@@ -11,6 +11,7 @@ from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.security import SecurityHeadersMiddleware
 from app.modules.auth.router import auth_router, me_router
+from app.modules.integrations.router import integrations_router, uploads_router
 from app.modules.system.demo_router import demo_router
 from app.modules.system.router import router as system_router
 
@@ -45,6 +46,8 @@ def create_app() -> FastAPI:
     # Feature module routers under /api/v1
     app.include_router(auth_router, prefix=API_PREFIX)
     app.include_router(me_router, prefix=API_PREFIX)
+    app.include_router(integrations_router, prefix=API_PREFIX)
+    app.include_router(uploads_router, prefix=API_PREFIX)
     app.include_router(demo_router, prefix=API_PREFIX)
 
     return app
