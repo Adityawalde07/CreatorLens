@@ -39,6 +39,10 @@ celery_app.conf.update(
             "task": "app.worker.daily_snapshot_all",
             "schedule": crontab(minute=0, hour=2),
         },
+        "train-models-weekly": {
+            "task": "app.worker.train_models_weekly",
+            "schedule": crontab(minute=0, hour=3, day_of_week="sun"),
+        },
     },
 )
 
@@ -105,3 +109,20 @@ def daily_snapshot_all() -> dict[str, int]:
     finally:
         db.close()
     return {"snapshots_written": written}
+
+
+@celery_app.task(name="app.worker.train_models_weekly")
+def train_models_weekly() -> dict[str, int]:
+    """Weekly model training + evaluation gate job."""
+    from app.modules.auth.models import User
+    from app.modules.ml.service import train_user_models
+
+    db = get_session_factory()()
+    trained = 0
+    try:
+        for u in db.scalars(select(User).where(User.status == "active")):
+            res = train_user_models(db, user_id=u.id)
+            trained += len(res.trained)
+    finally:
+        db.close()
+    return {"models_trained": trained}
