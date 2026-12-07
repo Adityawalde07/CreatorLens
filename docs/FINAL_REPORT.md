@@ -40,7 +40,7 @@ All core user workflows are implemented and verified:
   - `npm audit --omit=dev --audit-level=high`: **`0` vulnerabilities**.
   - `pip_audit --local` (after upgrading venv `pip` to `26.3`): **`No known vulnerabilities found`**.
 - **Load probe (`scripts/load_test_locust.py --in-process --requests 30`)**:
-  - Completed `30` requests with `p50=2.6ms`, `p95=3.4ms`.
+  - Completed `30` requests with `p50=2.6ms`, `p95=3.2ms`.
 
 ---
 

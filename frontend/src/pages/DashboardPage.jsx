@@ -210,7 +210,7 @@ export default function DashboardPage() {
               <p className="text-xs text-ink-2">Daily recorded views across your recent window</p>
               <div className="mt-4 h-64 w-full">
                 {chartPoints.length > 0 ? (
-                  <ResponsiveContainer width="100%" height="100%">
+                  <ResponsiveContainer width="100%" height={240} minWidth={200}>
                     <LineChart data={chartPoints}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E6E1F5" />
                       <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#5B5775" }} />

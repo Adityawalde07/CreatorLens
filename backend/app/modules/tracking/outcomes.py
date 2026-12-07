@@ -66,9 +66,11 @@ def measure_recommendation_outcome(
         }
 
     after_med_views = float(median([i.views for i in after_items]))
-    ctrl_med_views = float(median([i.views for i in control_items[-6:]]))
+    # control_items is sorted newest-first, so slice [:6] for the 6 most recent prior uploads
+    recent_ctrl = control_items[:6]
+    ctrl_med_views = float(median([i.views for i in recent_ctrl]))
     after_med_eng = float(median([i.engagement_rate for i in after_items]))
-    ctrl_med_eng = float(median([i.engagement_rate for i in control_items[-6:]]))
+    ctrl_med_eng = float(median([i.engagement_rate for i in recent_ctrl]))
 
     views_delta_pct = (
         round(((after_med_views - ctrl_med_views) / ctrl_med_views) * 100.0, 1)
@@ -98,18 +100,31 @@ def measure_recommendation_outcome(
         "and platform distribution also vary)."
     )
 
-    outcome = RecommendationOutcome(
-        user_id=user_id,
-        recommendation_id=rec.id,
-        window_days=window_days,
-        after=after_payload,
-        delta=delta_payload,
-        method="before_after_with_control_median",
-        caveat=caveat,
-        measured_at=now,
+    outcome = db.scalar(
+        select(RecommendationOutcome).where(
+            RecommendationOutcome.recommendation_id == rec.id,
+            RecommendationOutcome.user_id == user_id,
+        )
     )
+    if outcome is None:
+        outcome = RecommendationOutcome(
+            user_id=user_id,
+            recommendation_id=rec.id,
+            window_days=window_days,
+            after=after_payload,
+            delta=delta_payload,
+            method="before_after_with_control_median",
+            caveat=caveat,
+            measured_at=now,
+        )
+        db.add(outcome)
+    else:
+        outcome.window_days = window_days
+        outcome.after = after_payload
+        outcome.delta = delta_payload
+        outcome.caveat = caveat
+        outcome.measured_at = now
     rec.status = "result"
-    db.add(outcome)
     db.commit()
     db.refresh(outcome)
     return {

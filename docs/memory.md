@@ -106,6 +106,7 @@ Add newest first.
 
 | Date | Change | Who |
 |---|---|---|
+| 2026-12-07 | Audited codebase: SQL window-function snapshot query, O(N) short/long split, outcome baseline slicing & upsert fix, leaf-to-parent hard delete, DRY load probe | Build Agent |
 | 2026-12-07 | Completed M7 Hardening, Landing/Settings UI, Security checklist (`S-01`..`S-21`), audits, load/backup scripts, and `FINAL_REPORT.md` | Build Agent |
 | 2026-12-07 | Completed M6 Growth system (`H-1`..`H-11`, `C-7`, `B-10`, `J-10`..`J-12`) | Build Agent |
 | | Created documentation set (prd, architecture, design, rules, task, build, environment, deployment, release-checklist, rollback, memory) | |
@@ -115,7 +116,7 @@ Add newest first.
 Record anything that cost time or changed a plan, for example an API limitation, a failed approach, a security finding.
 
 - Frontend tests importing `LoadingState` instead of `LoadingSkeleton` triggered React ErrorBoundary; checked component exports first and fixed all M6 pages.
-- Random demo seed upload dates need explicit sorted-content split timestamps in outcome-measurement tests so RNG gap spacing never triggers unintended `insufficient_data`.
+- `get_channel_content_items` returns newest-first, so prior-baseline slicing in `outcomes.py` needed `[:6]` instead of `[-6:]` to compare against the most recent pre-change uploads.
 
 ## 11. How to update this file
 

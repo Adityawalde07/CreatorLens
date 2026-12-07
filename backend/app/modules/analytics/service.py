@@ -6,7 +6,7 @@ from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from statistics import median
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.db import set_rls_user
@@ -62,20 +62,28 @@ def _latest_snapshots_map(
 ) -> dict[str, ContentSnapshot]:
     if not content_ids:
         return {}
-    rows = list(
-        db.scalars(
-            select(ContentSnapshot)
-            .where(
-                ContentSnapshot.user_id == user_id,
-                ContentSnapshot.content_id.in_(content_ids),
+    ranked = (
+        select(
+            ContentSnapshot.id.label("snap_id"),
+            func.row_number()
+            .over(
+                partition_by=ContentSnapshot.content_id,
+                order_by=ContentSnapshot.captured_at.desc(),
             )
-            .order_by(ContentSnapshot.captured_at.asc())
+            .label("rn"),
         )
+        .where(
+            ContentSnapshot.user_id == user_id,
+            ContentSnapshot.content_id.in_(content_ids),
+        )
+        .subquery()
     )
-    latest: dict[str, ContentSnapshot] = {}
-    for row in rows:
-        latest[row.content_id] = row
-    return latest
+    rows = db.scalars(
+        select(ContentSnapshot)
+        .join(ranked, ContentSnapshot.id == ranked.c.snap_id)
+        .where(ranked.c.rn == 1)
+    )
+    return {row.content_id: row for row in rows}
 
 
 def get_channel_content_items(
@@ -233,9 +241,14 @@ def get_analytics_overview(
     elif not cur_items:
         trend = "insufficient_data"
 
-    # Separate Shorts/Reels from long-form videos (E-7)
-    shorts = [i for i in items if i.kind in ("short", "reel") or (0 < i.duration_s <= 60)]
-    long_form = [i for i in items if i not in shorts]
+    # Separate Shorts/Reels from long-form videos (E-7) in one O(n) pass
+    shorts: list[ContentMetricsItem] = []
+    long_form: list[ContentMetricsItem] = []
+    for item in items:
+        if item.kind in ("short", "reel") or (0 < item.duration_s <= 60):
+            shorts.append(item)
+        else:
+            long_form.append(item)
     format_split: list[SplitSummary] = []
     for label, group in (("long_form", long_form), ("shorts", shorts)):
         if group:

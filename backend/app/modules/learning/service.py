@@ -52,28 +52,27 @@ class TaskPatchRequest(BaseModel):
     status: str = Field(pattern="^(pending|in_progress|done|skipped)$")
 
 
+def _goal_to_response(g: Goal, ov: Any) -> GoalResponse:
+    cur = g.current_value
+    if ov.channel:
+        if g.metric == "views":
+            cur = float(ov.current.views)
+        elif g.metric == "followers":
+            cur = float(ov.channel.followers)
+        elif g.metric == "engagement_rate":
+            cur = round(ov.current.engagement_rate * 100, 2)
+    pct = min(100.0, round((cur / g.target) * 100.0, 1)) if g.target > 0 else 0.0
+    item = GoalResponse.model_validate(g)
+    item.current_value = cur
+    item.progress_pct = pct
+    return item
+
+
 def list_goals(db: Session, *, user_id: str) -> list[GoalResponse]:
     set_rls_user(db, user_id)
     ov = get_analytics_overview(db, user_id=user_id, days=28)
-    rows = list(
-        db.scalars(select(Goal).where(Goal.user_id == user_id).order_by(Goal.created_at.desc()))
-    )
-    out: list[GoalResponse] = []
-    for g in rows:
-        cur = g.current_value
-        if ov.channel:
-            if g.metric == "views":
-                cur = float(ov.current.views)
-            elif g.metric == "followers":
-                cur = float(ov.channel.followers)
-            elif g.metric == "engagement_rate":
-                cur = round(ov.current.engagement_rate * 100, 2)
-        pct = min(100.0, round((cur / g.target) * 100.0, 1)) if g.target > 0 else 0.0
-        item = GoalResponse.model_validate(g)
-        item.current_value = cur
-        item.progress_pct = pct
-        out.append(item)
-    return out
+    rows = db.scalars(select(Goal).where(Goal.user_id == user_id).order_by(Goal.created_at.desc()))
+    return [_goal_to_response(g, ov) for g in rows]
 
 
 def create_goal(db: Session, *, user_id: str, payload: GoalCreateRequest) -> GoalResponse:
@@ -88,7 +87,8 @@ def create_goal(db: Session, *, user_id: str, payload: GoalCreateRequest) -> Goa
     db.add(g)
     db.commit()
     db.refresh(g)
-    return list_goals(db, user_id=user_id)[0]
+    ov = get_analytics_overview(db, user_id=user_id, days=28)
+    return _goal_to_response(g, ov)
 
 
 def delete_goal(db: Session, *, user_id: str, goal_id: str) -> None:

@@ -9,16 +9,32 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db, set_rls_user
 from app.core.errors import AppError
-from app.modules.analytics.models import Channel, ContentItem
+from app.modules.analytics.models import (
+    Channel,
+    ChannelSnapshot,
+    ContentEmbedding,
+    ContentItem,
+    ContentSnapshot,
+    PublicComment,
+    RetentionCurve,
+)
 from app.modules.auth.audit import record_audit_event
 from app.modules.auth.deps import get_current_user
-from app.modules.auth.models import EmailToken, SessionRecord, User, UserProfile
-from app.modules.diagnosis.models import Conversation, Finding, Message
+from app.modules.auth.models import AuditLog, EmailToken, SessionRecord, User, UserProfile
+from app.modules.diagnosis.models import (
+    AIUsage,
+    Conversation,
+    Finding,
+    Message,
+    ModelVersion,
+    Prediction,
+    ThumbnailFeature,
+)
 from app.modules.integrations.models import ConnectedAccount, OAuthToken
 from app.modules.integrations.token_vault import decrypt_token
 from app.modules.integrations.youtube_client import YouTubeAPIClient
@@ -27,9 +43,12 @@ from app.modules.reports.storage import delete_key
 from app.modules.tracking.models import (
     CalendarItem,
     Experiment,
+    ExperimentObservation,
     Goal,
     LearningPlan,
+    LearningTask,
     Recommendation,
+    RecommendationOutcome,
     Report,
 )
 
@@ -134,18 +153,31 @@ def hard_delete_user_account(
         delete_key(r.file_ref)
 
     record_audit_event(db, user_id=None, action="privacy.account_deleted", target=user.id, ip=ip)
+    db.execute(update(AuditLog).where(AuditLog.user_id == user.id).values(user_id=None))
 
     for model_cls in (
+        AIUsage,
         Message,
         Conversation,
+        RecommendationOutcome,
         Recommendation,
         Finding,
+        Prediction,
+        ModelVersion,
+        ThumbnailFeature,
+        ExperimentObservation,
         Experiment,
         Goal,
+        LearningTask,
         LearningPlan,
         CalendarItem,
         Report,
+        ContentEmbedding,
+        PublicComment,
+        RetentionCurve,
+        ContentSnapshot,
         ContentItem,
+        ChannelSnapshot,
         Channel,
         ConnectedAccount,
         Consent,
