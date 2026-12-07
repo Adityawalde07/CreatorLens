@@ -24,7 +24,12 @@ from sqlalchemy.orm import Session, sessionmaker
 
 
 @pytest.fixture()
-def db_session(tmp_path: pytest.TempPathFactory) -> Generator[Session, None, None]:
+def db_session(
+    tmp_path: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> Generator[Session, None, None]:
+    monkeypatch.setenv("MODEL_REGISTRY_PATH", str(tmp_path / "ml_artifacts"))  # type: ignore[operator]
+    monkeypatch.setenv("STORAGE_LOCAL_DIR", str(tmp_path / "storage"))  # type: ignore[operator]
+    get_settings.cache_clear()
     db_file = tmp_path / "test.db"  # type: ignore[operator]
     engine = create_engine(
         f"sqlite:///{db_file}",
