@@ -61,12 +61,12 @@ CreatorLens AI is a web SaaS for beginner and growing creators. It connects thei
 
 | Area | Status |
 |---|---|
-| Documents (this set) | Written, awaiting review |
+| Documents (this set) | Complete |
 | UI mockup | Exists (9 pages); needs the corrections listed in `design.md` section 10 |
 | Heatmap module | `creatorlens_heatmaps.py` written and tested with demo data |
-| Code | Not started |
-| Google verification | Not started |
-| Meta app review | Not started |
+| Code | M0 Foundation + M1 Auth/DB/Security complete and verified |
+| Google verification | Pending user action (`HUMAN_TODO.md`) |
+| Meta app review | Pending user action (`HUMAN_TODO.md`) |
 
 Update this table whenever something changes.
 

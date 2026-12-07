@@ -29,25 +29,25 @@ External approvals (Google verification, Meta review) have long waiting times: s
 
 ## WS-B: Authentication and security base
 
-- [ ] B-1 User model, registration, Argon2id hashing, password rules
-- [ ] B-2 Email service and email verification
-- [ ] B-3 Login, logout, refresh rotation, httpOnly cookies, CSRF protection
-- [ ] B-4 Forgot and reset password
-- [ ] B-5 Session list and revoke
-- [ ] B-6 TOTP two-factor with recovery codes
-- [ ] B-7 Rate limiting (per IP and per user), lockout backoff
-- [ ] B-8 Security headers, strict CORS, CSP
-- [ ] B-9 Audit log service
+- [x] B-1 User model, registration, Argon2id hashing, password rules
+- [x] B-2 Email service and email verification
+- [x] B-3 Login, logout, refresh rotation, httpOnly cookies, CSRF protection
+- [x] B-4 Forgot and reset password
+- [x] B-5 Session list and revoke
+- [x] B-6 TOTP two-factor with recovery codes
+- [x] B-7 Rate limiting (per IP and per user), lockout backoff
+- [x] B-8 Security headers, strict CORS, CSP
+- [x] B-9 Audit log service
 - [ ] B-10 Google sign-in (optional)
-- [ ] B-11 Tests: auth failures, brute force, tenant isolation
+- [x] B-11 Tests: auth failures, brute force, tenant isolation
 
 ## WS-C: Database and data
 
-- [ ] C-1 SQLAlchemy models and Alembic migrations for all tables in `architecture.md`
-- [ ] C-2 Row-Level Security policies and a test proving user A cannot read user B
-- [ ] C-3 Token vault: encryption, key id, rotation
-- [ ] C-4 Indexes and constraints review
-- [ ] C-5 Demo data generator (clearly flagged, separate from real data)
+- [x] C-1 SQLAlchemy models and Alembic migrations for all tables in `architecture.md`
+- [x] C-2 Row-Level Security policies and a test proving user A cannot read user B
+- [x] C-3 Token vault: encryption, key id, rotation
+- [x] C-4 Indexes and constraints review
+- [x] C-5 Demo data generator (clearly flagged, separate from real data)
 - [ ] C-6 CSV import with schema validation for YouTube and Instagram exports
 - [ ] C-7 Retention purge and deletion jobs; data export endpoint
 
@@ -127,8 +127,8 @@ External approvals (Google verification, Meta review) have long waiting times: s
 
 ## WS-J: Frontend
 
-- [ ] J-1 Layout, navigation, auth guards, API hooks, error boundary
-- [ ] J-2 Login and signup, password recovery, email verification screens
+- [x] J-1 Layout, navigation, auth guards, API hooks, error boundary
+- [x] J-2 Login and signup, password recovery, email verification screens
 - [ ] J-3 Landing page
 - [ ] J-4 Onboarding with skip
 - [ ] J-5 Connections: connect, reconnect, disconnect, upload CSV
