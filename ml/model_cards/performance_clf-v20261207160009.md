@@ -1,34 +1,34 @@
-# Model Card: view_range_gb
+# Model Card: performance_clf
 
-Model: view_range_gb   Version: v20261207155115   Date: 2026-12-07   Provenance used: demo
+Model: performance_clf   Version: v20261207160009   Date: 2026-12-07   Provenance used: demo
 
 ## Purpose and intended use
-Predict 10th/50th/90th percentile view range for an upcoming video.
+Classify whether a video will perform above or below the creator's own rolling median.
 
 ## Not intended for
 - Guaranteeing views, followers, or virality.
 - Evaluating real-world validity if `Provenance used` is `demo`.
 
 ## Training data
-- Window: 2026-06-29 to 2026-11-15
+- Window: 2026-06-28 to 2026-11-22
 - Videos included: 34
 
 ## Features
 weekday, hour_block, days_since_prev_upload, uploads_prev_7d, uploads_prev_30d, duration_s, is_short, title_length, has_number, has_question, has_devanagari, rolling_median_prev_5, rolling_median_prev_10, recent_trend_ratio
 
 ## Target
-Views observed in snapshot (trained in log1p space)
+above_own_median (0/1)
 
 ## Split
-Train: 20 (2026-06-29..2026-09-07), Val: 7, Test: 7
+Train 20, Val 7, Test 7
 
 ## Baseline and results
 ```json
-{'model': {'mae': 579.0845, 'rmse': 616.9442, 'r2': -1.0879}, 'baseline': {'mae': 326.5714, 'rmse': 433.8966, 'r2': -0.0327}, 'interval_coverage': 0.4286, 'beats_baseline': False}
+{'model': {'precision': 0.5, 'recall': 0.6667, 'f1': 0.5714}, 'baseline': {'precision': 0.0, 'recall': 0.0, 'f1': 0.0}, 'beats_baseline': True}
 ```
 
 ## Interval coverage
-42.86%
+N/A
 
 ## Known limitations
 Small beginner channels have high variance; platform algorithm shifts are unobservable;

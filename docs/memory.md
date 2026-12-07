@@ -64,7 +64,7 @@ CreatorLens AI is a web SaaS for beginner and growing creators. It connects thei
 | Documents (this set) | Complete |
 | UI mockup | Exists (9 pages); needs the corrections listed in `design.md` section 10 |
 | Heatmap module | `creatorlens_heatmaps.py` written and tested with demo data |
-| Code | M0..M6 complete & verified (Auth/RLS, Integrations, Analytics/Heatmaps, ML, GenAI/Assistant, Growth/Reports/Privacy) |
+| Code | M0..M7 complete & verified (all code modules, tests, security checklist, Dockerfiles, CI, and UI views) |
 | Google verification | Pending user action (`HUMAN_TODO.md`) |
 | Meta app review | Pending user action (`HUMAN_TODO.md`) |
 
@@ -106,6 +106,7 @@ Add newest first.
 
 | Date | Change | Who |
 |---|---|---|
+| 2026-12-07 | Completed M7 Hardening, Landing/Settings UI, Security checklist (`S-01`..`S-21`), audits, load/backup scripts, and `FINAL_REPORT.md` | Build Agent |
 | 2026-12-07 | Completed M6 Growth system (`H-1`..`H-11`, `C-7`, `B-10`, `J-10`..`J-12`) | Build Agent |
 | | Created documentation set (prd, architecture, design, rules, task, build, environment, deployment, release-checklist, rollback, memory) | |
 

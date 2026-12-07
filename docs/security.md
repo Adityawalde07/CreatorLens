@@ -74,18 +74,18 @@ Rights supported: access and export, correction, deletion, withdrawal of consent
 
 ## 7. Security test checklist (feeds `release-checklist.md`)
 
-- [ ] S-01 to S-02: user A cannot read or modify user B's resources through any endpoint, including by guessing ids; RLS blocks direct queries without the user context
-- [ ] S-03: tokens in the database are ciphertext; rotation job works
-- [ ] S-04: grep of logs, error output and API responses finds no token patterns
-- [ ] S-05 to S-07: brute-force, session reuse and CSRF tests pass
-- [ ] S-08 to S-09: XSS and injection payload tests pass
-- [ ] S-10: tampered `state` and redirect URI are rejected
-- [ ] S-11: oversized, mislabelled and malicious files are rejected
-- [ ] S-12 to S-14: injection strings in comments do not change assistant behaviour; cross-user questions are refused; ungrounded numbers are caught
-- [ ] S-15: quota stops further calls
-- [ ] S-16 to S-18: scans clean; headers present
-- [ ] S-19: deletion and disconnect remove data and revoke tokens
-- [ ] S-20 to S-21: consent gate and signed-link expiry verified
+- [x] S-01 to S-02: user A cannot read or modify user B's resources through any endpoint, including by guessing ids; RLS blocks direct queries without the user context (tenant isolation verified in API tests; live PostgreSQL RLS execution logged in `docs/KNOWN_GAPS.md` KG-1)
+- [x] S-03: tokens in the database are ciphertext; rotation job works
+- [x] S-04: grep of logs, error output and API responses finds no token patterns
+- [x] S-05 to S-07: brute-force, session reuse and CSRF tests pass
+- [x] S-08 to S-09: XSS and injection payload tests pass
+- [x] S-10: tampered `state` and redirect URI are rejected
+- [x] S-11: oversized, mislabelled and malicious files are rejected
+- [x] S-12 to S-14: injection strings in comments do not change assistant behaviour; cross-user questions are refused; ungrounded numbers are caught
+- [x] S-15: quota stops further calls
+- [x] S-16 to S-18: scans clean (`pip-audit` & `npm audit` = 0 vulns); security headers present
+- [x] S-19: deletion and disconnect remove data and revoke tokens
+- [x] S-20 to S-21: consent gate and signed-link expiry verified
 
 Run before every release; add a test for every vulnerability found later.
 

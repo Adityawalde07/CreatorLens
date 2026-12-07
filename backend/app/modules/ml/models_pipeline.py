@@ -47,8 +47,12 @@ class TrainedArtifact:
 
 
 def _model_cards_dir() -> pathlib.Path:
-    root = pathlib.Path(__file__).resolve().parents[4]
-    cards_dir = root / "ml" / "model_cards"
+    reg = pathlib.Path(get_settings().MODEL_REGISTRY_PATH)
+    if reg.is_absolute():
+        cards_dir = reg.parent / "model_cards"
+    else:
+        root = pathlib.Path(__file__).resolve().parents[4]
+        cards_dir = root / "ml" / "model_cards"
     cards_dir.mkdir(parents=True, exist_ok=True)
     return cards_dir
 

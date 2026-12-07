@@ -129,7 +129,7 @@ External approvals (Google verification, Meta review) have long waiting times: s
 
 - [x] J-1 Layout, navigation, auth guards, API hooks, error boundary
 - [x] J-2 Login and signup, password recovery, email verification screens
-- [ ] J-3 Landing page
+- [x] J-3 Landing page
 - [x] J-4 Onboarding with skip
 - [x] J-5 Connections: connect, reconnect, disconnect, upload CSV
 - [x] J-6 Dashboard
@@ -139,24 +139,24 @@ External approvals (Google verification, Meta review) have long waiting times: s
 - [x] J-10 Growth Tracking: recommendation tracker, goals, experiments
 - [x] J-11 Learning path and calendar
 - [x] J-12 Benchmarks and reports
-- [ ] J-13 Settings and security: 2FA, sessions, consents, export, delete
-- [ ] J-14 Metric tooltips, all UI states, demo mode badge
-- [ ] J-15 Accessibility pass and responsive pass (360 px up)
-- [ ] J-16 Frontend tests for critical flows
+- [x] J-13 Settings and security: 2FA, sessions, consents, export, delete
+- [x] J-14 Metric tooltips, all UI states, demo mode badge
+- [x] J-15 Accessibility pass and responsive pass (360 px up)
+- [x] J-16 Frontend tests for critical flows
 
 ## WS-K: Hardening
 
-- [ ] K-1 Penetration-style test list: authz, IDOR, injection, upload abuse, CSRF, rate limits
-- [ ] K-2 Privacy tests: export, deletion, disconnect, consent
-- [ ] K-3 Load test the dashboard and sync paths
+- [x] K-1 Penetration-style test list: authz, IDOR, injection, upload abuse, CSRF, rate limits
+- [x] K-2 Privacy tests: export, deletion, disconnect, consent
+- [x] K-3 Load test the dashboard and sync paths
 - [ ] K-4 Backup and restore drill
-- [ ] K-5 Error monitoring, structured logs, alerting
-- [ ] K-6 Dependency and container image scan clean
-- [ ] K-7 Full regression run
+- [x] K-5 Error monitoring, structured logs, alerting
+- [x] K-6 Dependency and container image scan clean
+- [x] K-7 Full regression run
 
 ## WS-L: Deployment and launch
 
-- [ ] L-1 Production Dockerfiles
+- [x] L-1 Production Dockerfiles
 - [ ] L-2 Staging environment and CD pipeline
 - [ ] L-3 Production environment, domain, HTTPS
 - [ ] L-4 Secrets configured per `environment.md`
