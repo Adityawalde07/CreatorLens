@@ -48,23 +48,23 @@ External approvals (Google verification, Meta review) have long waiting times: s
 - [x] C-3 Token vault: encryption, key id, rotation
 - [x] C-4 Indexes and constraints review
 - [x] C-5 Demo data generator (clearly flagged, separate from real data)
-- [ ] C-6 CSV import with schema validation for YouTube and Instagram exports
+- [x] C-6 CSV import with schema validation for YouTube and Instagram exports
 - [ ] C-7 Retention purge and deletion jobs; data export endpoint
 
 ## WS-D: Platform integrations
 
-- [ ] D-1 Generic OAuth flow with state and PKCE
-- [ ] D-2 YouTube OAuth, scopes, callback, reconnect and revoke handling
-- [ ] D-3 YouTube Data API client: channel, videos, metadata, thumbnails
-- [ ] D-4 YouTube Analytics API client: views, watch time, average view duration, retention curve, traffic sources, impressions and CTR where available
-- [ ] D-5 Quota manager and Redis token bucket
-- [ ] D-6 Initial sync (resumable) and incremental sync jobs
-- [ ] D-7 Daily snapshot job (append-only)
-- [ ] D-8 Metric availability map and "why unavailable" messages
-- [ ] D-9 Instagram OAuth and professional-account checks (behind feature flag until approved)
-- [ ] D-10 Instagram insights client and normalisation to the shared schema with platform-specific definitions kept separate
-- [ ] D-11 Disconnect: revoke token, stop sync, keep or delete data by user choice
-- [ ] D-12 Tests with recorded API fixtures and failure cases (expired token, revoked, quota)
+- [x] D-1 Generic OAuth flow with state and PKCE
+- [x] D-2 YouTube OAuth, scopes, callback, reconnect and revoke handling
+- [x] D-3 YouTube Data API client: channel, videos, metadata, thumbnails
+- [x] D-4 YouTube Analytics API client: views, watch time, average view duration, retention curve, traffic sources, impressions and CTR where available
+- [x] D-5 Quota manager and Redis token bucket
+- [x] D-6 Initial sync (resumable) and incremental sync jobs
+- [x] D-7 Daily snapshot job (append-only)
+- [x] D-8 Metric availability map and "why unavailable" messages
+- [x] D-9 Instagram OAuth and professional-account checks (behind feature flag until approved)
+- [x] D-10 Instagram insights client and normalisation to the shared schema with platform-specific definitions kept separate
+- [x] D-11 Disconnect: revoke token, stop sync, keep or delete data by user choice
+- [x] D-12 Tests with recorded API fixtures and failure cases (expired token, revoked, quota)
 
 ## WS-E: Analytics and diagnosis
 
@@ -130,8 +130,8 @@ External approvals (Google verification, Meta review) have long waiting times: s
 - [x] J-1 Layout, navigation, auth guards, API hooks, error boundary
 - [x] J-2 Login and signup, password recovery, email verification screens
 - [ ] J-3 Landing page
-- [ ] J-4 Onboarding with skip
-- [ ] J-5 Connections: connect, reconnect, disconnect, upload CSV
+- [x] J-4 Onboarding with skip
+- [x] J-5 Connections: connect, reconnect, disconnect, upload CSV
 - [ ] J-6 Dashboard
 - [ ] J-7 AI Analytics: finding cards, health breakdown, heatmaps
 - [ ] J-8 AI Assistant chat with evidence chips

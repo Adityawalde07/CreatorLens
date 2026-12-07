@@ -25,13 +25,44 @@ vi.mock("./lib/api", () => ({
           },
         });
       }
+      if (url === "/me") {
+        return Promise.resolve({
+          data: {
+            user: {
+              id: "u1",
+              email: "asha@example.com",
+              email_verified_at: "2026-12-01T00:00:00Z",
+              totp_enabled: false,
+            },
+            profile: { display_name: "Asha", language: "en" },
+          },
+        });
+      }
+      if (url === "/integrations") {
+        return Promise.resolve({
+          data: { mode: "mock", feature_instagram: false, accounts: [] },
+        });
+      }
+      if (url === "/integrations/availability") {
+        return Promise.resolve({
+          data: {
+            platforms: {
+              youtube: {
+                views: { available: true, reason: "Provided by YouTube API." },
+              },
+            },
+          },
+        });
+      }
       return Promise.reject(new Error("Unauthorized"));
     }),
     post: vi.fn(),
+    patch: vi.fn(),
+    delete: vi.fn(),
   },
 }));
 
-describe("App shell and auth routing", () => {
+describe("App shell and M2 views", () => {
   it("renders landing preview with Demo data badge", async () => {
     window.history.pushState({}, "", "/");
     render(<App />);
@@ -48,5 +79,21 @@ describe("App shell and auth routing", () => {
     expect(await screen.findByText("Welcome back")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Login" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Sign Up" })).toBeInTheDocument();
+  });
+
+  it("renders onboarding with TikTok marked Coming soon and skip button", async () => {
+    window.history.pushState({}, "", "/onboarding");
+    render(<App />);
+    expect(await screen.findByText("Tell Us About Your Platform")).toBeInTheDocument();
+    expect(screen.getByText("Coming soon")).toBeInTheDocument();
+    expect(screen.getByText("Skip for now")).toBeInTheDocument();
+  });
+
+  it("renders connections page with CSV upload and metric availability", async () => {
+    window.history.pushState({}, "", "/connections");
+    render(<App />);
+    expect(await screen.findByText("Connected Platforms")).toBeInTheDocument();
+    expect(await screen.findByText("CSV Analytics Import")).toBeInTheDocument();
+    expect(await screen.findByText("Platform Metric Availability")).toBeInTheDocument();
   });
 });

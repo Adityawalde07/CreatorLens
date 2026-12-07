@@ -28,6 +28,13 @@ REQUIRED_PATHS_BY_MILESTONE = [
     "/api/v1/auth/sessions/{session_id}",
     "/api/v1/me",
     "/api/v1/me/consents",
+    "/api/v1/integrations",
+    "/api/v1/integrations/availability",
+    "/api/v1/integrations/{platform}/connect",
+    "/api/v1/integrations/{platform}/callback",
+    "/api/v1/integrations/{account_id}/sync",
+    "/api/v1/integrations/{account_id}",
+    "/api/v1/uploads/csv",
 ]
 
 

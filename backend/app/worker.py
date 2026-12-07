@@ -2,10 +2,17 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 from celery import Celery
 from celery.schedules import crontab
+from sqlalchemy import select
 
 from app.core.config import get_settings
+from app.core.db import get_session_factory
+from app.modules.analytics.models import Channel, ChannelSnapshot
+from app.modules.ingestion.sync import sync_connected_account
+from app.modules.integrations.models import ConnectedAccount
 
 settings = get_settings()
 
@@ -25,11 +32,11 @@ celery_app.conf.update(
     worker_prefetch_multiplier=1,
     beat_schedule={
         "incremental-sync-6h": {
-            "task": "app.worker.ping_beat",
+            "task": "app.worker.incremental_sync_all",
             "schedule": crontab(minute=0, hour="*/6"),
         },
         "daily-snapshot-0200": {
-            "task": "app.worker.ping_beat",
+            "task": "app.worker.daily_snapshot_all",
             "schedule": crontab(minute=0, hour=2),
         },
     },
@@ -40,3 +47,61 @@ celery_app.conf.update(
 def ping_beat() -> dict[str, str]:
     """Baseline verification task confirming worker + Redis roundtrip."""
     return {"status": "pong"}
+
+
+@celery_app.task(name="app.worker.incremental_sync_all")
+def incremental_sync_all() -> dict[str, int]:
+    """Sync all active connected accounts incrementally."""
+    db = get_session_factory()()
+    synced = 0
+    failed = 0
+    try:
+        accounts = list(
+            db.scalars(select(ConnectedAccount).where(ConnectedAccount.status == "active"))
+        )
+        for account in accounts:
+            try:
+                sync_connected_account(db, account=account)
+                synced += 1
+            except Exception:
+                failed += 1
+    finally:
+        db.close()
+    return {"synced": synced, "failed": failed}
+
+
+@celery_app.task(name="app.worker.daily_snapshot_all")
+def daily_snapshot_all() -> dict[str, int]:
+    """Write daily append-only snapshots for active channels."""
+    db = get_session_factory()()
+    written = 0
+    now = datetime.now(UTC)
+    try:
+        channels = list(db.scalars(select(Channel)))
+        for ch in channels:
+            last = db.scalar(
+                select(ChannelSnapshot)
+                .where(ChannelSnapshot.channel_id == ch.id)
+                .order_by(ChannelSnapshot.captured_at.desc())
+            )
+            if (
+                last is not None
+                and (now - last.captured_at.replace(tzinfo=UTC)).total_seconds() < 72000
+            ):
+                continue
+            db.add(
+                ChannelSnapshot(
+                    user_id=ch.user_id,
+                    channel_id=ch.id,
+                    captured_at=now,
+                    followers=last.followers if last else 0,
+                    total_views=last.total_views if last else 0,
+                    metrics={"daily_rollover": True},
+                    provenance=ch.provenance,
+                )
+            )
+            written += 1
+        db.commit()
+    finally:
+        db.close()
+    return {"snapshots_written": written}
