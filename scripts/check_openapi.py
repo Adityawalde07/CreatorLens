@@ -48,6 +48,14 @@ REQUIRED_PATHS_BY_MILESTONE = [
     "/api/v1/charts/correlation",
     "/api/v1/charts/upload-calendar",
     "/api/v1/charts/retention",
+    "/api/v1/predictions/idea",
+    "/api/v1/predictions/content/{content_id}",
+    "/api/v1/ml/train",
+    "/api/v1/ml/models",
+    "/api/v1/ml/forecast/subscribers",
+    "/api/v1/ml/clusters",
+    "/api/v1/ml/anomalies",
+    "/api/v1/ml/monitoring",
 ]
 
 

@@ -81,20 +81,20 @@ External approvals (Google verification, Meta review) have long waiting times: s
 
 ## WS-F: Machine learning
 
-- [ ] F-1 Feature engineering without leakage (time-aware)
-- [ ] F-2 Baselines (rolling median) and chronological split harness
-- [ ] F-3 View range model with quantile outputs
-- [ ] F-4 Engagement prediction
-- [ ] F-5 Subscriber growth forecast
-- [ ] F-6 Performance classifier (above or below own median)
-- [ ] F-7 Anomaly detection
-- [ ] F-8 Embedding service and topic clustering
-- [ ] F-9 Idea validator: nearest past videos plus range
-- [ ] F-10 Model registry, versioning, evaluation gate, model cards
-- [ ] F-11 Data gates and `insufficient_data` responses
-- [ ] F-12 Prediction monitoring: store actual versus predicted, drift report
-- [ ] F-13 SHAP explanations for outlier videos
-- [ ] F-14 Pooled model with consent (only if consented data exists)
+- [x] F-1 Feature engineering without leakage (time-aware)
+- [x] F-2 Baselines (rolling median) and chronological split harness
+- [x] F-3 View range model with quantile outputs
+- [x] F-4 Engagement prediction
+- [x] F-5 Subscriber growth forecast
+- [x] F-6 Performance classifier (above or below own median)
+- [x] F-7 Anomaly detection
+- [x] F-8 Embedding service and topic clustering
+- [x] F-9 Idea validator: nearest past videos plus range
+- [x] F-10 Model registry, versioning, evaluation gate, model cards
+- [x] F-11 Data gates and `insufficient_data` responses
+- [x] F-12 Prediction monitoring: store actual versus predicted, drift report
+- [x] F-13 SHAP explanations for outlier videos
+- [x] F-14 Pooled model with consent (only if consented data exists)
 
 ## WS-G: Generative AI and assistant
 
