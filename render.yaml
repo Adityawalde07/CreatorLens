@@ -1,0 +1,85 @@
+services:
+  - type: web
+    name: creatorlens-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: INTEGRATIONS_MODE
+        value: mock
+      - key: LLM_PROVIDER
+        value: fake
+      - key: EMBEDDING_PROVIDER
+        value: local
+      - key: FEATURE_INSTAGRAM
+        value: "false"
+      - key: FEATURE_BENCHMARKING
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: creatorlens-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: creatorlens-redis
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+
+  - type: worker
+    name: creatorlens-worker
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    dockerCommand: celery -A app.worker worker -l info
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: creatorlens-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: creatorlens-redis
+          property: connectionString
+
+  - type: worker
+    name: creatorlens-beat
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    dockerCommand: celery -A app.worker beat -l info
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: creatorlens-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: creatorlens-redis
+          property: connectionString
+
+  - type: web
+    name: creatorlens-frontend
+    runtime: docker
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    healthCheckPath: /healthz
+
+  - type: redis
+    name: creatorlens-redis
+    ipAllowList: []
+
+databases:
+  - name: creatorlens-db
+    databaseName: creatorlens
+    user: creatorlens
