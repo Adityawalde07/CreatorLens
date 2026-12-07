@@ -7,12 +7,14 @@ import { AuthProvider } from "./context/AuthContext";
 import api from "./lib/api";
 import { PRODUCT_NAME } from "./lib/constants";
 import AnalyticsPage from "./pages/AnalyticsPage";
+import AssistantPage from "./pages/AssistantPage";
 import AuthPage from "./pages/AuthPage";
 import ConnectionsPage from "./pages/ConnectionsPage";
 import DashboardPage from "./pages/DashboardPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ModuleRouteView from "./pages/ModuleRouteView";
 import OnboardingPage from "./pages/OnboardingPage";
+import RecommendationsPage from "./pages/RecommendationsPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
 
@@ -154,10 +156,7 @@ export default function App() {
               path="/assistant"
               element={
                 <ProtectedRoute>
-                  <ModuleRouteView
-                    title="AI Assistant"
-                    subtitle="Ask questions grounded in your own channel metrics"
-                  />
+                  <AssistantPage />
                 </ProtectedRoute>
               }
             />
@@ -165,10 +164,7 @@ export default function App() {
               path="/recommendations"
               element={
                 <ProtectedRoute>
-                  <ModuleRouteView
-                    title="Recommendations"
-                    subtitle="Actionable suggestions drawn from your channel history"
-                  />
+                  <RecommendationsPage />
                 </ProtectedRoute>
               }
             />

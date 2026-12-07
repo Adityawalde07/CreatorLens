@@ -56,6 +56,21 @@ REQUIRED_PATHS_BY_MILESTONE = [
     "/api/v1/ml/clusters",
     "/api/v1/ml/anomalies",
     "/api/v1/ml/monitoring",
+    "/api/v1/conversations",
+    "/api/v1/conversations/{conversation_id}",
+    "/api/v1/conversations/{conversation_id}/messages",
+    "/api/v1/recommendations",
+    "/api/v1/recommendations/{rec_id}",
+    "/api/v1/recommendations/{rec_id}/outcome",
+    "/api/v1/recommendations/titles",
+    "/api/v1/recommendations/descriptions",
+    "/api/v1/recommendations/tags",
+    "/api/v1/recommendations/ideas",
+    "/api/v1/recommendations/thumbnail-tips",
+    "/api/v1/recommendations/posting-times",
+    "/api/v1/genai/comments/analyse",
+    "/api/v1/genai/weekly-brief",
+    "/api/v1/genai/usage",
 ]
 
 

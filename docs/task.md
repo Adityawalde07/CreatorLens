@@ -98,18 +98,18 @@ External approvals (Google verification, Meta review) have long waiting times: s
 
 ## WS-G: Generative AI and assistant
 
-- [ ] G-1 Provider-agnostic LLM client, retries, timeouts, quota enforcement
-- [ ] G-2 Prompt library and structured outputs
-- [ ] G-3 Title, description, tag and idea generators grounded in creator history
-- [ ] G-4 Thumbnail suggestion generator from vision measurements
-- [ ] G-5 Posting-time suggestion from heatmap data with caveats
-- [ ] G-6 Assistant tools: metrics, compare periods, top content, retention, findings, predictions, comment search
-- [ ] G-7 Assistant orchestration with streaming
-- [ ] G-8 Grounding check and safe fallback
-- [ ] G-9 Multilingual replies: English, Hindi, Marathi, Hinglish
-- [ ] G-10 Comment analysis: themes, questions, sentiment; prompt-injection defence
-- [ ] G-11 Evaluation set of 50 to 100 questions; run in CI
-- [ ] G-12 Weekly brief generation
+- [x] G-1 Provider-agnostic LLM client, retries, timeouts, quota enforcement
+- [x] G-2 Prompt library and structured outputs
+- [x] G-3 Title, description, tag and idea generators grounded in creator history
+- [x] G-4 Thumbnail suggestion generator from vision measurements
+- [x] G-5 Posting-time suggestion from heatmap data with caveats
+- [x] G-6 Assistant tools: metrics, compare periods, top content, retention, findings, predictions, comment search
+- [x] G-7 Assistant orchestration with streaming
+- [x] G-8 Grounding check and safe fallback
+- [x] G-9 Multilingual replies: English, Hindi, Marathi, Hinglish
+- [x] G-10 Comment analysis: themes, questions, sentiment; prompt-injection defence
+- [x] G-11 Evaluation set of 50 to 100 questions; run in CI
+- [x] G-12 Weekly brief generation
 
 ## WS-H: Growth system
 
@@ -134,8 +134,8 @@ External approvals (Google verification, Meta review) have long waiting times: s
 - [x] J-5 Connections: connect, reconnect, disconnect, upload CSV
 - [x] J-6 Dashboard
 - [x] J-7 AI Analytics: finding cards, health breakdown, heatmaps
-- [ ] J-8 AI Assistant chat with evidence chips
-- [ ] J-9 Recommendations page
+- [x] J-8 AI Assistant chat with evidence chips
+- [x] J-9 Recommendations page
 - [ ] J-10 Growth Tracking: recommendation tracker, goals, experiments
 - [ ] J-11 Learning path and calendar
 - [ ] J-12 Benchmarks and reports
