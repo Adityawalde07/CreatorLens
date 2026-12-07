@@ -1,0 +1,48 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+frontend/.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/build/
+frontend/.vite/
+npm-debug.log*
+
+# ML models & generated artifacts
+ml/artifacts/
+*.pkl
+*.joblib
+*.onnx
+*.bin
+*.pt
+*.safetensors
+generated_reports/
+heatmaps_demo/
+storage_local/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Original zip dump folder if kept locally
+CreatorLens/
