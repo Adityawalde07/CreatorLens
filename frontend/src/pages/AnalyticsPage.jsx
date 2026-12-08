@@ -3,14 +3,27 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AppShell from "../components/AppShell";
 import {
+  Badge,
+  Button,
+  Card,
   ConfidenceBadge,
   EmptyState,
   ErrorState,
+  IconTile,
   LoadingSkeleton,
-} from "../components/ui/StateViews";
+  ProgressRing,
+  Tabs,
+  Toast,
+} from "../components/ui";
 import api, { getErrorMessage } from "../lib/api";
 
-const TABS = ["Overview", "YouTube", "Instagram", "Content", "Audience"];
+const TABS = [
+  { value: "Overview", label: "Overview" },
+  { value: "YouTube", label: "YouTube" },
+  { value: "Instagram", label: "Instagram" },
+  { value: "Content", label: "Content Quality" },
+  { value: "Audience", label: "Audience" },
+];
 
 function AuthHeatmapImage({ endpoint, params, alt, caption }) {
   const [src, setSrc] = useState(null);
@@ -37,15 +50,15 @@ function AuthHeatmapImage({ endpoint, params, alt, caption }) {
   }, [endpoint, params]);
 
   return (
-    <figure className="rounded-card border border-border bg-surface p-4 shadow-card">
+    <figure className="card-frosted rounded-card p-4">
       {failed ? (
-        <p className="text-xs text-ink-2">Could not load chart right now.</p>
+        <p className="py-12 text-center text-xs text-ink-2">Could not load chart right now.</p>
       ) : src ? (
-        <img src={src} alt={alt} className="w-full rounded-input" />
+        <img src={src} alt={alt} className="w-full rounded-button border border-border/50" />
       ) : (
-        <div className="h-48 animate-pulse rounded-input bg-bg-soft" />
+        <div className="h-48 animate-pulse rounded-button bg-bg-soft" />
       )}
-      <figcaption className="mt-2 text-xs text-ink-2">{caption}</figcaption>
+      <figcaption className="mt-2.5 text-xs text-ink-2">{caption}</figcaption>
     </figure>
   );
 }
@@ -114,57 +127,31 @@ export default function AnalyticsPage() {
   };
 
   const score = findingsData?.health_score;
-  const radius = 44;
-  const circumference = 2 * Math.PI * radius;
   const pct = Math.max(0, Math.min(100, score?.total_score || 0));
-  const dashOffset = circumference * (1 - pct / 100);
-
   const chartParams = platformParam ? { platform: platformParam } : undefined;
 
   return (
     <AppShell
       title="Detailed AI Analysis"
-      subtitle="Evidence-backed findings, transparent health score, and channel heatmaps"
+      subtitle="In-depth findings with evidence, confidence, transparent health breakdown, and heatmaps"
       isDemo={Boolean(findingsData?.is_demo)}
+      topBarRight={
+        <Button variant="outline" size="sm" disabled={refreshing} onClick={handleRefreshFindings}>
+          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+          {refreshing ? "Refreshing…" : "Refresh Findings"}
+        </Button>
+      }
     >
       <div className="space-y-6">
-        {/* Tabs + Refresh */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div role="tablist" aria-label="Analytics sections" className="flex flex-wrap gap-2">
-            {TABS.map((t) => (
-              <button
-                key={t}
-                type="button"
-                role="tab"
-                aria-selected={tab === t}
-                onClick={() => setTab(t)}
-                className={`min-h-[44px] rounded-button px-4 py-2 text-sm font-semibold transition-colors ${
-                  tab === t
-                    ? "bg-primary text-white"
-                    : "border border-border bg-surface text-ink-2 hover:text-ink"
-                }`}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
+        <Tabs
+          ariaLabel="Analytics sections"
+          variant="underline"
+          value={tab}
+          onChange={setTab}
+          items={TABS}
+        />
 
-          <button
-            type="button"
-            disabled={refreshing}
-            onClick={handleRefreshFindings}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-button border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink hover:border-primary"
-          >
-            <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-            {refreshing ? "Refreshing…" : "Refresh Findings"}
-          </button>
-        </div>
-
-        {notice && (
-          <div role="status" className="rounded-input border border-success/40 bg-success/5 p-3 text-sm text-success">
-            {notice}
-          </div>
-        )}
+        <Toast message={notice} onDismiss={() => setNotice("")} />
 
         {loading ? (
           <LoadingSkeleton rows={4} />
@@ -183,90 +170,69 @@ export default function AnalyticsPage() {
           />
         ) : (
           <>
-            {/* Health Score + Findings */}
+            {/* Health Score ring + Findings grid matching mockup #5 */}
             <div className="grid gap-6 lg:grid-cols-3">
-              <section className="rounded-card border border-border bg-surface p-6 shadow-card">
-                <h2 className="font-heading text-lg font-bold text-ink">Channel Health Score</h2>
-                <div className="mt-4 flex flex-col items-center text-center">
-                  <svg width="120" height="120" viewBox="0 0 120 120" aria-label={`Health score ${pct} out of 100`}>
-                    <circle cx="60" cy="60" r={radius} fill="none" stroke="#E6E1F5" strokeWidth="10" />
-                    <circle
-                      cx="60"
-                      cy="60"
-                      r={radius}
-                      fill="none"
-                      stroke="#6D4AFF"
-                      strokeWidth="10"
-                      strokeLinecap="round"
-                      strokeDasharray={circumference}
-                      strokeDashoffset={dashOffset}
-                      transform="rotate(-90 60 60)"
-                    />
-                    <text x="60" y="58" textAnchor="middle" className="fill-ink font-heading text-2xl font-bold">
-                      {pct}
-                    </text>
-                    <text x="60" y="76" textAnchor="middle" className="fill-ink-2 text-xs">
-                      / 100
-                    </text>
-                  </svg>
-                  <p className="mt-2 font-heading text-base font-bold text-ink">{score?.label}</p>
+              <Card title="Channel Health Score" subtitle="Four equal 25-point pillars">
+                <div className="flex flex-col items-center text-center">
+                  <ProgressRing score={pct} max={100} label="Score" size={146} />
+                  <p className="mt-3 font-heading text-base font-bold text-ink">{score?.label}</p>
 
                   <button
                     type="button"
                     onClick={() => setShowExplain((v) => !v)}
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                   >
                     <HelpCircle className="h-3.5 w-3.5" />
                     How is this calculated?
                   </button>
                   {showExplain && (
-                    <p className="mt-2 rounded-input bg-bg-soft p-3 text-left text-xs text-ink-2">
+                    <p className="mt-2.5 rounded-button border border-border bg-bg-soft p-3 text-left text-xs text-ink-2">
                       {score?.how_is_this_calculated}
                     </p>
                   )}
                 </div>
 
-                <div className="mt-5 space-y-3">
+                <div className="mt-6 space-y-3.5">
                   {(score?.components || []).map((c) => (
                     <div key={c.name}>
-                      <div className="flex justify-between text-xs font-medium text-ink">
+                      <div className="flex justify-between text-xs font-semibold text-ink">
                         <span>{c.name}</span>
                         <span>
                           {c.score}/{c.max_score}
                         </span>
                       </div>
-                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-bg-soft">
+                      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-bg-soft">
                         <div
-                          className="h-full rounded-full bg-primary"
+                          className="h-full rounded-full bg-primary transition-all"
                           style={{ width: `${(c.score / c.max_score) * 100}%` }}
                         />
                       </div>
-                      <p className="mt-0.5 text-[11px] text-ink-2">{c.summary}</p>
+                      <p className="mt-1 text-[11px] text-ink-2">{c.summary}</p>
                     </div>
                   ))}
                 </div>
-              </section>
+              </Card>
 
-              {/* Signature Finding Cards */}
               <section className="space-y-4 lg:col-span-2">
-                <h2 className="font-heading text-lg font-bold text-ink">
-                  Diagnostic Findings ({findingsData?.findings?.length || 0})
-                </h2>
+                <div className="flex items-center justify-between">
+                  <h2 className="font-heading text-lg font-bold text-ink">
+                    Key Insights &amp; Findings ({findingsData?.findings?.length || 0})
+                  </h2>
+                  <Badge tone="neutral">Updated from latest sync</Badge>
+                </div>
+
                 {(findingsData?.findings || []).map((f) => (
-                  <article
-                    key={f.id}
-                    className="rounded-card border border-border bg-surface p-5 shadow-card"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="flex items-start gap-2.5">
-                        {f.status === "resolved" ? (
-                          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" />
-                        ) : (
-                          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
-                        )}
+                  <article key={f.id} className="card-frosted rounded-card p-5 space-y-3.5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <IconTile
+                          icon={f.status === "resolved" ? CheckCircle2 : AlertCircle}
+                          tone={f.status === "resolved" ? "success" : "danger"}
+                          size="sm"
+                        />
                         <div>
                           <h3 className="font-heading text-base font-bold text-ink">{f.problem}</h3>
-                          <p className="text-xs text-ink-2">
+                          <p className="mt-0.5 text-xs text-ink-2">
                             Monitor: <code>{f.monitor_metric}</code> · Status:{" "}
                             <span className="capitalize">{f.status}</span>
                           </p>
@@ -275,13 +241,15 @@ export default function AnalyticsPage() {
                       <ConfidenceBadge level={f.confidence} />
                     </div>
 
-                    <div className="mt-3 grid gap-3 rounded-input bg-bg-soft p-3.5 text-xs sm:grid-cols-2">
+                    <div className="grid gap-3 rounded-button border border-border/70 bg-bg-soft/75 p-4 text-xs sm:grid-cols-2">
                       <div>
                         <p className="font-semibold text-ink">Evidence</p>
                         <ul className="mt-1 space-y-0.5 text-ink-2">
                           {Object.entries(f.evidence || {}).map(([k, v]) => (
                             <li key={k}>
-                              <span className="font-medium text-ink">{k.replaceAll("_", " ")}:</span>{" "}
+                              <span className="font-medium text-ink">
+                                {k.replaceAll("_", " ")}:
+                              </span>{" "}
                               {String(v)}
                             </li>
                           ))}
@@ -293,22 +261,19 @@ export default function AnalyticsPage() {
                       </div>
                     </div>
 
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <p className="text-sm text-ink">
-                        <strong className="font-semibold">Next step:</strong> {f.action}
+                        <strong className="font-semibold">Suggested action:</strong> {f.action}
                       </p>
                       {f.status === "open" && (
-                        <button
-                          type="button"
-                          onClick={() => handleAddToPlan(f.id)}
-                          className="min-h-[40px] rounded-button bg-primary px-4 py-1.5 text-xs font-semibold text-white hover:bg-primary-hover"
-                        >
+                        <Button size="sm" onClick={() => handleAddToPlan(f.id)}>
                           Add to my plan
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </article>
                 ))}
+
                 {(!findingsData?.findings || findingsData.findings.length === 0) && (
                   <EmptyState
                     title="No weakness findings detected"
@@ -318,22 +283,21 @@ export default function AnalyticsPage() {
               </section>
             </div>
 
-            {/* Shorts vs Long-form Split (Content tab or Overview) */}
             {(tab === "Content" || tab === "Overview") && overview.format_split?.length > 0 && (
-              <section className="rounded-card border border-border bg-surface p-5 shadow-card">
-                <h2 className="font-heading text-lg font-bold text-ink">
-                  Shorts / Reels vs Long-Form Performance
-                </h2>
-                <p className="mt-1 text-xs text-ink-2">
-                  Short-form and long-form videos are evaluated separately so duration differences do not skew averages.
-                </p>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <Card
+                title="Shorts / Reels vs Long-Form Performance"
+                subtitle="Short-form and long-form videos are evaluated separately so duration differences do not skew averages."
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
                   {overview.format_split.map((s) => (
-                    <div key={s.kind_group} className="rounded-input border border-border bg-bg-soft p-4">
+                    <div
+                      key={s.kind_group}
+                      className="rounded-button border border-border bg-bg-soft/75 p-4"
+                    >
                       <h3 className="font-heading text-sm font-bold text-ink">
                         {s.kind_group === "shorts" ? "Shorts / Reels" : "Long-Form Videos"}
                       </h3>
-                      <p className="mt-1 text-xs text-ink-2">{s.count} items</p>
+                      <p className="mt-1 text-xs text-ink-2">{s.count} items analyzed</p>
                       <p className="mt-2 text-sm font-semibold text-ink">
                         Median views: {s.median_views.toLocaleString()} · Avg engagement:{" "}
                         {(s.avg_engagement_rate * 100).toFixed(1)}%
@@ -341,34 +305,30 @@ export default function AnalyticsPage() {
                     </div>
                   ))}
                 </div>
-              </section>
+              </Card>
             )}
 
-            {/* Content table when Content tab is active */}
             {tab === "Content" && (
-              <section className="rounded-card border border-border bg-surface p-5 shadow-card">
-                <h2 className="font-heading text-lg font-bold text-ink">
-                  All Content ({contentItems.length})
-                </h2>
-                <div className="mt-4 overflow-x-auto">
+              <Card title={`All Content (${contentItems.length})`}>
+                <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <thead>
-                      <tr className="border-b border-border text-xs text-ink-2">
-                        <th className="py-2 pr-4">Title</th>
-                        <th className="py-2 pr-4">Format</th>
-                        <th className="py-2 pr-4">Views</th>
-                        <th className="py-2 pr-4">Engagement</th>
-                        <th className="py-2">CTR</th>
+                      <tr className="border-b border-border text-xs font-semibold text-ink-2">
+                        <th className="py-2.5 pr-4">Title</th>
+                        <th className="py-2.5 pr-4">Format</th>
+                        <th className="py-2.5 pr-4">Views</th>
+                        <th className="py-2.5 pr-4">Engagement</th>
+                        <th className="py-2.5">CTR</th>
                       </tr>
                     </thead>
                     <tbody>
                       {contentItems.slice(0, 20).map((it) => (
-                        <tr key={it.id} className="border-b border-border/60">
-                          <td className="py-2.5 pr-4 font-medium text-ink">{it.title}</td>
-                          <td className="py-2.5 pr-4 capitalize text-ink-2">{it.kind}</td>
-                          <td className="py-2.5 pr-4">{it.views.toLocaleString()}</td>
-                          <td className="py-2.5 pr-4">{(it.engagement_rate * 100).toFixed(1)}%</td>
-                          <td className="py-2.5">
+                        <tr key={it.id} className="border-b border-border/50 hover:bg-bg-soft/40">
+                          <td className="py-3 pr-4 font-medium text-ink">{it.title}</td>
+                          <td className="py-3 pr-4 capitalize text-ink-2">{it.kind}</td>
+                          <td className="py-3 pr-4 font-semibold">{it.views.toLocaleString()}</td>
+                          <td className="py-3 pr-4">{(it.engagement_rate * 100).toFixed(1)}%</td>
+                          <td className="py-3">
                             {it.ctr !== null ? `${(it.ctr * 100).toFixed(1)}%` : "Unavailable"}
                           </td>
                         </tr>
@@ -376,10 +336,9 @@ export default function AnalyticsPage() {
                     </tbody>
                   </table>
                 </div>
-              </section>
+              </Card>
             )}
 
-            {/* Heatmaps */}
             <section className="space-y-4">
               <h2 className="font-heading text-lg font-bold text-ink">Channel Heatmaps</h2>
               <div className="grid gap-6 lg:grid-cols-2">

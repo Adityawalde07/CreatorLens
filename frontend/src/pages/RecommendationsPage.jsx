@@ -1,17 +1,38 @@
-import { Check, Clock, Copy, Lightbulb, Sparkles, Tag } from "lucide-react";
+import { Check, Clock, Copy, Lightbulb, Sparkles, Tag, Youtube } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import AppShell from "../components/AppShell";
-import { DemoBadge, EmptyState, ErrorState, LoadingSkeleton } from "../components/ui/StateViews";
+import {
+  Badge,
+  Button,
+  Card,
+  DemoBadge,
+  EmptyState,
+  ErrorState,
+  IconTile,
+  Input,
+  LoadingSkeleton,
+  Tabs,
+  Toast,
+} from "../components/ui";
 import api, { getErrorMessage } from "../lib/api";
 
 const TABS = [
-  { id: "all", label: "All" },
-  { id: "titles", label: "Title & Tags" },
-  { id: "thumbnail-tips", label: "Thumbnail" },
-  { id: "descriptions", label: "Description" },
-  { id: "posting-times", label: "Posting Time" },
-  { id: "ideas", label: "Content Ideas" },
+  { value: "all", label: "All" },
+  { value: "titles", label: "Title & Tags" },
+  { value: "thumbnail-tips", label: "Thumbnail" },
+  { value: "descriptions", label: "Description" },
+  { value: "posting-times", label: "Posting Time" },
+  { value: "ideas", label: "Content Ideas" },
 ];
+
+const KIND_META = {
+  titles: { icon: Youtube, tone: "danger" },
+  tags: { icon: Tag, tone: "accent" },
+  "posting-times": { icon: Clock, tone: "warning" },
+  ideas: { icon: Lightbulb, tone: "success" },
+  descriptions: { icon: Sparkles, tone: "primary" },
+  "thumbnail-tips": { icon: Sparkles, tone: "primary" },
+};
 
 export default function RecommendationsPage() {
   const [tab, setTab] = useState("all");
@@ -86,45 +107,31 @@ export default function RecommendationsPage() {
   return (
     <AppShell
       title="Personalized Recommendations"
-      subtitle="Actionable suggestions grounded in your own channel history"
+      subtitle="Actionable steps grounded in your own channel history"
     >
       <div className="space-y-6">
-        {/* Filter tabs matching mockup #7 */}
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Recommendation categories">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === t.id}
-              onClick={() => setTab(t.id)}
-              className={`min-h-[44px] rounded-button px-4 py-2 text-sm font-semibold transition-colors ${
-                tab === t.id
-                  ? "bg-primary text-white"
-                  : "border border-border bg-surface text-ink-2 hover:text-ink"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <Tabs
+          ariaLabel="Recommendation categories"
+          value={tab}
+          onChange={setTab}
+          items={TABS}
+        />
 
-        {/* Generator bar */}
-        <div className="rounded-card border border-border bg-surface p-5 shadow-card">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-heading text-base font-bold text-ink">
-              Generate Grounded Suggestions
-            </h2>
-            <DemoBadge />
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <input
-              type="text"
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              placeholder="Optional topic (defaults to your top-performing video)…"
-              className="min-h-[44px] flex-1 min-w-[220px] rounded-input border border-border px-3.5 py-2 text-sm"
-            />
+        <Card
+          title="Generate Grounded Suggestions"
+          subtitle="Defaults to your best performing video if topic is left blank"
+          action={<DemoBadge />}
+        >
+          <div className="flex flex-wrap items-end gap-2.5">
+            <div className="min-w-[240px] flex-1">
+              <Input
+                id="rec-topic"
+                type="text"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                placeholder="Optional topic (e.g., Camera Settings for Beginners)…"
+              />
+            </div>
             {[
               { kind: "titles", label: "Generate Titles" },
               { kind: "tags", label: "Tags" },
@@ -133,24 +140,21 @@ export default function RecommendationsPage() {
               { kind: "thumbnail-tips", label: "Thumbnail Tips" },
               { kind: "posting-times", label: "Posting Time" },
             ].map((btn) => (
-              <button
+              <Button
                 key={btn.kind}
-                type="button"
+                variant="outline"
+                size="sm"
                 disabled={generating}
                 onClick={() => handleGenerate(btn.kind)}
-                className="min-h-[44px] rounded-button border border-border bg-bg-soft px-3.5 py-2 text-xs font-semibold text-ink hover:border-primary disabled:opacity-50"
+                className="min-h-[44px]"
               >
                 {btn.label}
-              </button>
+              </Button>
             ))}
           </div>
-        </div>
+        </Card>
 
-        {notice && (
-          <div role="status" className="rounded-input border border-success/40 bg-success/5 p-3 text-sm text-success">
-            {notice}
-          </div>
-        )}
+        <Toast message={notice} onDismiss={() => setNotice("")} />
         {error && <ErrorState message={error} onRetry={loadRecommendations} />}
 
         {loading ? (
@@ -164,69 +168,54 @@ export default function RecommendationsPage() {
           />
         ) : (
           <div className="space-y-3">
-            {visibleItems.map((rec) => (
-              <article
-                key={rec.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-border bg-surface p-5 shadow-card"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-input bg-bg-soft px-2 py-0.5 text-xs font-semibold capitalize text-primary">
-                      {rec.kind === "posting-times" ? (
-                        <Clock className="h-3 w-3" />
-                      ) : rec.kind === "tags" ? (
-                        <Tag className="h-3 w-3" />
-                      ) : rec.kind === "ideas" ? (
-                        <Lightbulb className="h-3 w-3" />
-                      ) : (
-                        <Sparkles className="h-3 w-3" />
-                      )}
-                      {rec.kind}
-                    </span>
-                    <span className="rounded-input border border-border px-2 py-0.5 text-xs capitalize text-ink-2">
-                      {rec.status}
-                    </span>
+            {visibleItems.map((rec) => {
+              const meta = KIND_META[rec.kind] || { icon: Sparkles, tone: "primary" };
+              return (
+                <article
+                  key={rec.id}
+                  className="card-frosted flex flex-wrap items-center justify-between gap-4 rounded-card p-5 transition hover:border-primary/35"
+                >
+                  <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                    <IconTile icon={meta.icon} tone={meta.tone} />
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone={meta.tone} className="capitalize">
+                          {rec.kind.replace("-", " ")}
+                        </Badge>
+                        <Badge tone="neutral" className="capitalize">
+                          {rec.status}
+                        </Badge>
+                      </div>
+                      <p className="mt-1.5 whitespace-pre-wrap text-sm font-semibold text-ink">
+                        {rec.text}
+                      </p>
+                      {rec.why && <p className="mt-1 text-xs text-ink-2">Why: {rec.why}</p>}
+                    </div>
                   </div>
-                  <p className="mt-2 whitespace-pre-wrap text-sm font-semibold text-ink">
-                    {rec.text}
-                  </p>
-                  {rec.why && <p className="mt-1 text-xs text-ink-2">Why: {rec.why}</p>}
-                </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(rec.id, rec.text)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-button border border-border bg-bg-soft px-3.5 py-2 text-xs font-semibold text-ink hover:border-primary"
-                  >
-                    {copiedId === rec.id ? (
-                      <Check className="h-3.5 w-3.5 text-success" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={() => handleCopy(rec.id, rec.text)}>
+                      {copiedId === rec.id ? (
+                        <Check className="h-3.5 w-3.5 text-success" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      {copiedId === rec.id ? "Copied" : "Copy"}
+                    </Button>
+                    {rec.status === "new" && (
+                      <Button size="sm" onClick={() => handleStatus(rec.id, "accepted")}>
+                        Use / Save to plan
+                      </Button>
                     )}
-                    {copiedId === rec.id ? "Copied" : "Copy"}
-                  </button>
-                  {rec.status === "new" && (
-                    <button
-                      type="button"
-                      onClick={() => handleStatus(rec.id, "accepted")}
-                      className="min-h-[44px] rounded-button bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary-hover"
-                    >
-                      Use / Save to plan
-                    </button>
-                  )}
-                  {rec.status === "accepted" && (
-                    <button
-                      type="button"
-                      onClick={() => handleStatus(rec.id, "done")}
-                      className="min-h-[44px] rounded-button bg-success px-4 py-2 text-xs font-semibold text-white"
-                    >
-                      Mark Done
-                    </button>
-                  )}
-                </div>
-              </article>
-            ))}
+                    {rec.status === "accepted" && (
+                      <Button size="sm" onClick={() => handleStatus(rec.id, "done")}>
+                        Mark Done
+                      </Button>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </div>

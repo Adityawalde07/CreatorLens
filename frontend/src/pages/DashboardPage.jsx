@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Eye,
   FileText,
   MessageSquare,
   RefreshCw,
@@ -7,14 +8,13 @@ import {
   ThumbsUp,
   TrendingUp,
   Users,
-  Eye,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -22,14 +22,45 @@ import {
 } from "recharts";
 import AppShell from "../components/AppShell";
 import {
+  Button,
+  Card,
+  ChartCard,
   ConfidenceBadge,
   EmptyState,
   ErrorState,
+  IconTile,
   LoadingSkeleton,
-  MetricTooltip,
-} from "../components/ui/StateViews";
+  StatCard,
+} from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import api, { getErrorMessage } from "../lib/api";
+
+const QUICK_ACTIONS = [
+  {
+    to: "/analytics",
+    label: "Run AI Analysis & Heatmaps",
+    icon: BarChart3,
+    tone: "primary",
+  },
+  {
+    to: "/recommendations",
+    label: "Get Grounded Content Ideas",
+    icon: Sparkles,
+    tone: "warning",
+  },
+  {
+    to: "/assistant",
+    label: "Ask AI Creator Assistant",
+    icon: MessageSquare,
+    tone: "accent",
+  },
+  {
+    to: "/reports",
+    label: "View Detailed Report & PDF",
+    icon: FileText,
+    tone: "success",
+  },
+];
 
 export default function DashboardPage() {
   const { profile } = useAuth();
@@ -69,6 +100,31 @@ export default function DashboardPage() {
   const current = overview?.current;
   const chartPoints = timeseries?.points || [];
 
+  const periodSelector = channel && (
+    <div className="flex items-center gap-2">
+      <select
+        id="period-select"
+        aria-label="Period"
+        value={days}
+        onChange={(e) => setDays(Number(e.target.value))}
+        className="min-h-[40px] rounded-button border border-border bg-surface px-3.5 text-xs font-semibold text-ink shadow-card focus:border-primary focus:outline-none"
+      >
+        <option value={7}>Last 7 Days</option>
+        <option value={28}>Last 28 Days</option>
+        <option value={90}>Last 90 Days</option>
+      </select>
+      <Button
+        variant="outline"
+        size="sm"
+        aria-label="Refresh dashboard"
+        onClick={loadDashboard}
+        className="h-[40px] w-[40px] px-0"
+      >
+        <RefreshCw className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+
   return (
     <AppShell
       title={`Welcome back, ${profile?.display_name || "Creator"}`}
@@ -82,6 +138,7 @@ export default function DashboardPage() {
           : "Here is how your connected channel is performing"
       }
       isDemo={Boolean(overview?.is_demo)}
+      topBarRight={periodSelector}
     >
       {loading ? (
         <LoadingSkeleton rows={4} />
@@ -96,135 +153,98 @@ export default function DashboardPage() {
         />
       ) : (
         <div className="space-y-6">
-          {/* Period filter bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-ink-2">{overview.platform_note}</p>
-            <div className="flex items-center gap-2">
-              <label htmlFor="period-select" className="text-xs font-medium text-ink-2">
-                Period:
-              </label>
-              <select
-                id="period-select"
-                value={days}
-                onChange={(e) => setDays(Number(e.target.value))}
-                className="min-h-[40px] rounded-input border border-border bg-surface px-3 py-1.5 text-sm font-medium text-ink"
-              >
-                <option value={7}>Last 7 Days</option>
-                <option value={28}>Last 28 Days</option>
-                <option value={90}>Last 90 Days</option>
-              </select>
-              <button
-                type="button"
-                aria-label="Refresh dashboard"
-                onClick={loadDashboard}
-                className="flex h-10 w-10 items-center justify-center rounded-input border border-border bg-surface text-ink-2 hover:border-primary hover:text-primary"
-              >
-                <RefreshCw className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
+          <p className="text-xs text-ink-2">{overview.platform_note}</p>
 
-          {/* Top 4 KPI cards */}
+          {/* 4 KPI StatCards matching mockup #4 */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-card border border-border bg-surface p-5 shadow-card">
-              <div className="flex items-center justify-between text-ink-2">
-                <span className="text-xs font-medium">
-                  <MetricTooltip
-                    label="Period Views"
-                    definition="Total views on content published in this period."
-                    guidance="Compare against your own previous period."
-                  />
-                </span>
-                <Eye className="h-4 w-4 text-primary" aria-hidden="true" />
-              </div>
-              <p className="mt-2 font-heading text-2xl font-bold text-ink">
-                {current.views.toLocaleString()}
-              </p>
-              <p className="mt-1 text-xs text-ink-2">
-                {overview.views_change_pct !== null
-                  ? `${overview.views_change_pct >= 0 ? "+" : ""}${overview.views_change_pct}% vs prior ${days}d`
-                  : "No prior window yet"}
-              </p>
-            </div>
-
-            <div className="rounded-card border border-border bg-surface p-5 shadow-card">
-              <div className="flex items-center justify-between text-ink-2">
-                <span className="text-xs font-medium">
-                  <MetricTooltip
-                    label="Likes"
-                    definition="Total likes across uploads in the selected window."
-                    guidance="Higher likes per view suggest strong viewer resonance."
-                  />
-                </span>
-                <ThumbsUp className="h-4 w-4 text-accent" aria-hidden="true" />
-              </div>
-              <p className="mt-2 font-heading text-2xl font-bold text-ink">
-                {current.likes.toLocaleString()}
-              </p>
-              <p className="mt-1 text-xs text-ink-2">{current.uploads_count} uploads in period</p>
-            </div>
-
-            <div className="rounded-card border border-border bg-surface p-5 shadow-card">
-              <div className="flex items-center justify-between text-ink-2">
-                <span className="text-xs font-medium">
-                  <MetricTooltip
-                    label="Followers / Subscribers"
-                    definition="Latest recorded audience count from your channel snapshot."
-                    guidance="Steady growth over weeks matters more than daily spikes."
-                  />
-                </span>
-                <Users className="h-4 w-4 text-primary" aria-hidden="true" />
-              </div>
-              <p className="mt-2 font-heading text-2xl font-bold text-ink">
-                {channel.followers.toLocaleString()}
-              </p>
-              <p className="mt-1 text-xs text-ink-2">
-                Lifetime views: {channel.total_views.toLocaleString()}
-              </p>
-            </div>
-
-            <div className="rounded-card border border-border bg-surface p-5 shadow-card">
-              <div className="flex items-center justify-between text-ink-2">
-                <span className="text-xs font-medium">
-                  <MetricTooltip
-                    label="Engagement Rate"
-                    definition="(Likes + Comments) divided by Views in this period."
-                    guidance="Higher is generally better; compare within the same format."
-                  />
-                </span>
-                <TrendingUp className="h-4 w-4 text-success" aria-hidden="true" />
-              </div>
-              <p className="mt-2 font-heading text-2xl font-bold text-ink">
-                {(current.engagement_rate * 100).toFixed(1)}%
-              </p>
-              <p className="mt-1 text-xs text-ink-2">
-                Health Score: {findingsData?.health_score?.total_score ?? "—"} / 100
-              </p>
-            </div>
+            <StatCard
+              label="Period Views"
+              value={current.views.toLocaleString()}
+              deltaPct={overview.views_change_pct}
+              subtext={overview.views_change_pct !== null ? `vs prior ${days}d` : "no prior window"}
+              icon={Eye}
+              tone="danger"
+              definition="Total views on content published in this period."
+              guidance="Compare against your own previous period."
+            />
+            <StatCard
+              label="Likes"
+              value={current.likes.toLocaleString()}
+              subtext={`${current.uploads_count} uploads in period`}
+              icon={ThumbsUp}
+              tone="accent"
+              definition="Total likes across uploads in the selected window."
+              guidance="Higher likes per view suggest strong viewer resonance."
+            />
+            <StatCard
+              label="Followers / Subscribers"
+              value={channel.followers.toLocaleString()}
+              subtext={`Lifetime views: ${channel.total_views.toLocaleString()}`}
+              icon={Users}
+              tone="primary"
+              definition="Latest recorded audience count from your channel snapshot."
+              guidance="Steady growth over weeks matters more than daily spikes."
+            />
+            <StatCard
+              label="Engagement Rate"
+              value={`${(current.engagement_rate * 100).toFixed(1)}%`}
+              subtext={`Health Score: ${findingsData?.health_score?.total_score ?? "—"} / 100`}
+              icon={TrendingUp}
+              tone="success"
+              definition="(Likes + Comments) divided by Views in this period."
+              guidance="Higher is generally better; compare within the same format."
+            />
           </div>
 
-          {/* Chart + Quick Actions */}
+          {/* Chart + Quick Actions matching mockup #4 */}
           <div className="grid gap-6 lg:grid-cols-3">
-            <section className="rounded-card border border-border bg-surface p-5 shadow-card lg:col-span-2">
-              <h2 className="font-heading text-lg font-bold text-ink">Views Overview</h2>
-              <p className="text-xs text-ink-2">Daily recorded views across your recent window</p>
-              <div className="mt-4 h-64 w-full">
+            <ChartCard
+              className="lg:col-span-2"
+              title="Views Overview"
+              subtitle="Daily recorded views across your recent window"
+              summary={`Summary: ${chartPoints.length} data points shown; overall trend is ${overview.trend}.`}
+            >
+              <div className="h-64 w-full">
                 {chartPoints.length > 0 ? (
                   <ResponsiveContainer width="100%" height={240} minWidth={200}>
-                    <LineChart data={chartPoints}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E6E1F5" />
-                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#5B5775" }} />
-                      <YAxis tick={{ fontSize: 11, fill: "#5B5775" }} />
-                      <Tooltip />
-                      <Line
+                    <AreaChart data={chartPoints}>
+                      <defs>
+                        <linearGradient id="dashViewsFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#6D4AFF" stopOpacity={0.28} />
+                          <stop offset="95%" stopColor="#6D4AFF" stopOpacity={0.02} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="4 4" stroke="#E6E1F5" vertical={false} />
+                      <XAxis
+                        dataKey="date"
+                        tick={{ fontSize: 11, fill: "#5B5775" }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        tick={{ fontSize: 11, fill: "#5B5775" }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          borderRadius: 12,
+                          borderColor: "#E6E1F5",
+                          boxShadow: "0 12px 32px rgba(31, 27, 58, 0.12)",
+                          fontSize: 12,
+                        }}
+                      />
+                      <Area
                         type="monotone"
                         dataKey="views"
                         name="Views"
                         stroke="#6D4AFF"
                         strokeWidth={2.5}
-                        dot={false}
+                        fill="url(#dashViewsFill)"
+                        dot={{ r: 3.5, fill: "#6D4AFF", strokeWidth: 0 }}
+                        activeDot={{ r: 5 }}
                       />
-                    </LineChart>
+                    </AreaChart>
                   </ResponsiveContainer>
                 ) : (
                   <div className="flex h-full items-center justify-center text-sm text-ink-2">
@@ -232,61 +252,39 @@ export default function DashboardPage() {
                   </div>
                 )}
               </div>
-              <p className="mt-2 text-xs text-ink-2">
-                Summary: {chartPoints.length} data points shown; overall trend is{" "}
-                <strong className="text-ink">{overview.trend}</strong>.
-              </p>
-            </section>
+            </ChartCard>
 
-            <section className="rounded-card border border-border bg-surface p-5 shadow-card">
-              <h2 className="font-heading text-lg font-bold text-ink">Quick Actions</h2>
-              <div className="mt-4 space-y-2.5">
-                <Link
-                  to="/analytics"
-                  className="flex min-h-[44px] items-center gap-3 rounded-button border border-border bg-bg-soft px-4 py-2.5 text-sm font-medium text-ink hover:border-primary"
-                >
-                  <BarChart3 className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <span>Inspect AI Findings & Heatmaps</span>
-                </Link>
-                <Link
-                  to="/recommendations"
-                  className="flex min-h-[44px] items-center gap-3 rounded-button border border-border bg-bg-soft px-4 py-2.5 text-sm font-medium text-ink hover:border-primary"
-                >
-                  <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <span>Get Grounded Content Ideas</span>
-                </Link>
-                <Link
-                  to="/assistant"
-                  className="flex min-h-[44px] items-center gap-3 rounded-button border border-border bg-bg-soft px-4 py-2.5 text-sm font-medium text-ink hover:border-primary"
-                >
-                  <MessageSquare className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <span>Ask AI Creator Assistant</span>
-                </Link>
-                <Link
-                  to="/reports"
-                  className="flex min-h-[44px] items-center gap-3 rounded-button border border-border bg-bg-soft px-4 py-2.5 text-sm font-medium text-ink hover:border-primary"
-                >
-                  <FileText className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <span>View Growth Report & PDF</span>
-                </Link>
+            <Card title="Quick Actions" subtitle="Jump straight into your workflow">
+              <div className="space-y-2.5">
+                {QUICK_ACTIONS.map(({ to, label, icon, tone }) => (
+                  <Link
+                    key={to}
+                    to={to}
+                    className="flex min-h-[50px] items-center gap-3 rounded-button border border-border bg-bg-soft/70 px-3.5 py-2 text-sm font-semibold text-ink transition hover:border-primary hover:bg-surface"
+                  >
+                    <IconTile icon={icon} tone={tone} size="sm" />
+                    <span>{label}</span>
+                  </Link>
+                ))}
               </div>
-            </section>
+            </Card>
           </div>
 
-          {/* Top 3 Findings + Top Content */}
+          {/* Top Findings + Top Content */}
           <div className="grid gap-6 lg:grid-cols-2">
-            <section className="rounded-card border border-border bg-surface p-5 shadow-card">
-              <div className="flex items-center justify-between">
-                <h2 className="font-heading text-lg font-bold text-ink">Top Opportunities</h2>
+            <Card
+              title="Top Opportunities"
+              action={
                 <Link to="/analytics" className="text-xs font-semibold text-primary hover:underline">
                   See all findings →
                 </Link>
-              </div>
-              <div className="mt-4 space-y-3">
+              }
+            >
+              <div className="space-y-3">
                 {(findingsData?.findings || []).slice(0, 3).map((f) => (
                   <div
                     key={f.id}
-                    className="rounded-input border border-border bg-bg-soft p-3.5"
+                    className="rounded-button border border-border bg-bg-soft/65 p-4"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-semibold text-ink">{f.problem}</p>
@@ -301,18 +299,17 @@ export default function DashboardPage() {
                   </p>
                 )}
               </div>
-            </section>
+            </Card>
 
-            <section className="rounded-card border border-border bg-surface p-5 shadow-card">
-              <h2 className="font-heading text-lg font-bold text-ink">Top Performing Content</h2>
-              <div className="mt-4 space-y-2.5">
+            <Card title="Top Performing Content">
+              <div className="space-y-2.5">
                 {overview.top_content.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-3 rounded-input border border-border px-3.5 py-2.5"
+                    className="flex items-center justify-between gap-3 rounded-button border border-border bg-surface px-4 py-3"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-ink">{item.title}</p>
+                      <p className="truncate text-sm font-semibold text-ink">{item.title}</p>
                       <p className="text-xs capitalize text-ink-2">{item.kind}</p>
                     </div>
                     <div className="shrink-0 text-right">
@@ -326,7 +323,7 @@ export default function DashboardPage() {
                   </div>
                 ))}
               </div>
-            </section>
+            </Card>
           </div>
         </div>
       )}

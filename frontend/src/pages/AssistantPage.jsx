@@ -1,7 +1,8 @@
-import { Bot, CheckCircle2, Send, Sparkles } from "lucide-react";
+import { CheckCircle2, Send, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import AppShell from "../components/AppShell";
-import { ErrorState, LoadingSkeleton } from "../components/ui/StateViews";
+import { AssistantMascot } from "../components/illustrations/CreatorIllustrations";
+import { Badge, ErrorState, LoadingSkeleton } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import api, { getErrorMessage } from "../lib/api";
 
@@ -84,76 +85,75 @@ export default function AssistantPage() {
   return (
     <AppShell
       title="AI Creator Assistant"
-      subtitle="Answers metric questions strictly through your verified channel tools"
+      subtitle="Answers metric questions strictly through verified channel tools and grounding checks"
+      topBarRight={
+        <div className="flex flex-wrap items-center gap-2.5">
+          <select
+            id="assistant-lang"
+            aria-label="Language"
+            value={language}
+            onChange={(e) => setLanguage(e.target.value)}
+            className="min-h-[38px] rounded-button border border-border bg-surface px-3 text-xs font-semibold text-ink shadow-card"
+          >
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.label}
+              </option>
+            ))}
+          </select>
+          {usage && (
+            <Badge tone="neutral">
+              AI quota: {usage.total_tokens.toLocaleString()} /{" "}
+              {usage.monthly_quota.toLocaleString()}
+            </Badge>
+          )}
+        </div>
+      }
     >
       {loading ? (
         <LoadingSkeleton rows={4} />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {error && <ErrorState message={error} onRetry={initAssistant} />}
 
-          {/* Intro banner matching mockup #6 with honest copy */}
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-border bg-bg-soft p-5 shadow-card">
-            <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-button bg-primary text-white">
-                <Bot className="h-6 w-6" aria-hidden="true" />
-              </div>
-              <div>
-                <h2 className="font-heading text-base font-bold text-ink">
-                  Hi! I am your AI Creator Assistant. How can I help today?
+          {/* Mascot studio card matching mockup #6 with honest grounded copy */}
+          <section className="card-frosted grid items-center gap-6 rounded-card bg-gradient-to-br from-primary-soft/65 via-surface to-bg-soft p-6 md:grid-cols-3">
+            <div className="flex justify-center">
+              <AssistantMascot />
+            </div>
+
+            <div className="space-y-4 md:col-span-2">
+              <div className="rounded-card border border-border bg-surface/95 p-4 shadow-card">
+                <h2 className="font-heading text-lg font-bold text-ink">
+                  Hi! I am your AI Creator Assistant. How can I help you today?
                 </h2>
-                <p className="mt-0.5 text-xs text-ink-2">
+                <p className="mt-1 text-xs text-ink-2">
                   Every number in my reply is checked against your own channel data. If data is
-                  missing, I will tell you clearly.
+                  missing, I will say so clearly.
                 </p>
               </div>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <label htmlFor="assistant-lang" className="text-xs font-medium text-ink-2">
-                Language:
-              </label>
-              <select
-                id="assistant-lang"
-                value={language}
-                onChange={(e) => setLanguage(e.target.value)}
-                className="min-h-[40px] rounded-input border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink"
-              >
-                {LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.label}
-                  </option>
-                ))}
-              </select>
-              {usage && (
-                <span className="rounded-input border border-border bg-surface px-2.5 py-1 text-xs text-ink-2">
-                  AI quota: {usage.total_tokens.toLocaleString()} /{" "}
-                  {usage.monthly_quota.toLocaleString()} tokens
-                </span>
+              {suggestions.length > 0 && (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {suggestions.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      disabled={sending}
+                      onClick={() => sendMessage(q)}
+                      className="flex min-h-[42px] items-center gap-2 rounded-button border border-border bg-surface px-3.5 py-2 text-left text-xs font-semibold text-ink shadow-card transition hover:border-primary hover:bg-bg-soft disabled:opacity-50"
+                    >
+                      <Sparkles className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                      <span>{q}</span>
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
-          </div>
-
-          {/* Suggested questions from creator's own data */}
-          {suggestions.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {suggestions.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  disabled={sending}
-                  onClick={() => sendMessage(q)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-button border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-ink hover:border-primary"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                  <span>{q}</span>
-                </button>
-              ))}
-            </div>
-          )}
+          </section>
 
           {/* Conversation thread */}
-          <div className="min-h-[320px] space-y-3 rounded-card border border-border bg-surface p-5 shadow-card">
+          <div className="card-frosted min-h-[300px] space-y-4 rounded-card p-5 sm:p-6">
             {messages.length === 0 ? (
               <p className="py-12 text-center text-sm text-ink-2">
                 Ask a question below or pick one of the suggested prompts above.
@@ -169,8 +169,8 @@ export default function AssistantPage() {
                   <div
                     className={`max-w-2xl rounded-card px-4 py-3 text-sm ${
                       m.role === "user"
-                        ? "bg-primary text-white"
-                        : "border border-border bg-bg-soft text-ink"
+                        ? "bg-primary text-white shadow-card"
+                        : "border border-border bg-bg-soft/80 text-ink"
                     }`}
                   >
                     <p className="whitespace-pre-wrap">{m.content}</p>
@@ -179,18 +179,15 @@ export default function AssistantPage() {
                   {m.role === "assistant" && (
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       {m.grounded_ok && (
-                        <span className="inline-flex items-center gap-1 rounded-input bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">
+                        <Badge tone="success">
                           <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                           Grounded in tools
-                        </span>
+                        </Badge>
                       )}
                       {(m.tool_calls || []).map((tc, i) => (
-                        <span
-                          key={`${tc.tool}-${i}`}
-                          className="rounded-input border border-border bg-surface px-2 py-0.5 text-[11px] text-ink-2"
-                        >
+                        <Badge key={`${tc.tool}-${i}`} tone="neutral">
                           tool: {tc.tool}
-                        </span>
+                        </Badge>
                       ))}
                     </div>
                   )}
@@ -199,13 +196,13 @@ export default function AssistantPage() {
             )}
           </div>
 
-          {/* Input bar */}
+          {/* Pill composer bar matching mockup #6 */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               sendMessage();
             }}
-            className="flex gap-2"
+            className="card-frosted flex items-center gap-2 rounded-card p-2 pl-4"
           >
             <input
               type="text"
@@ -213,13 +210,13 @@ export default function AssistantPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask anything about your views, retention, or findings…"
-              className="min-h-[44px] flex-1 rounded-button border border-border bg-surface px-4 py-2.5 text-sm text-ink"
+              className="min-h-[44px] flex-1 bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none"
             />
             <button
               type="submit"
               disabled={sending || !input.trim()}
               aria-label="Send message"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-button bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-50"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-button bg-primary px-5 text-sm font-semibold text-white shadow-card transition hover:bg-primary-hover disabled:opacity-50"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               <span>{sending ? "Thinking…" : "Send"}</span>

@@ -1,13 +1,20 @@
-import { CheckCircle2, Info, RefreshCw, Trash2, Upload, Youtube, Instagram } from "lucide-react";
+import { Info, Instagram, RefreshCw, Trash2, Upload, Youtube } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import AppShell from "../components/AppShell";
 import {
+  Badge,
+  Button,
+  Card,
   DemoBadge,
   EmptyState,
   ErrorState,
+  IconTile,
   LoadingSkeleton,
+  Modal,
   PermissionExpiredBanner,
-} from "../components/ui/StateViews";
+  Select,
+  Toast,
+} from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import api, { getErrorMessage } from "../lib/api";
 
@@ -142,7 +149,7 @@ export default function ConnectionsPage() {
     >
       <div className="space-y-6">
         {!user?.email_verified_at && (
-          <div className="rounded-card border border-warning/40 bg-bg-soft p-4 text-sm text-ink">
+          <div className="card-frosted rounded-card border-warning/40 bg-warning-soft/50 p-4 text-sm text-ink">
             Please verify your email address before connecting external platforms or uploading CSVs.
           </div>
         )}
@@ -155,275 +162,210 @@ export default function ConnectionsPage() {
           />
         ))}
 
-        {notice && (
-          <div
-            role="status"
-            className="flex items-center gap-2 rounded-card border border-success/40 bg-success/5 p-4 text-sm text-success"
-          >
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>{notice}</span>
-          </div>
-        )}
-
+        <Toast message={notice} onDismiss={() => setNotice("")} />
         {error && <ErrorState message={error} onRetry={fetchAll} />}
 
-        {/* Connect platform cards */}
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-card border border-border bg-surface p-6 shadow-card">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Youtube className="h-6 w-6 text-danger" aria-hidden="true" />
-                <div>
-                  <h2 className="font-heading text-lg font-bold text-ink">YouTube</h2>
-                  <p className="text-xs text-ink-2">
-                    YouTube Data API v3 + YouTube Analytics (read-only)
-                  </p>
-                </div>
+          <Card
+            title="YouTube"
+            subtitle="YouTube Data API v3 + YouTube Analytics (read-only)"
+            action={
+              <div className="flex items-center gap-2">
+                {overview?.mode === "mock" && <DemoBadge />}
+                <IconTile icon={Youtube} tone="danger" size="sm" />
               </div>
-              {overview?.mode === "mock" && <DemoBadge />}
-            </div>
-            <button
-              type="button"
+            }
+          >
+            <Button
+              className="w-full"
               disabled={!user?.email_verified_at || busyId === "connect-youtube"}
               onClick={() => handleConnect("youtube")}
-              className="mt-4 min-h-[44px] w-full rounded-button bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-50"
             >
               {busyId === "connect-youtube" ? "Connecting…" : "Connect YouTube"}
-            </button>
-          </div>
+            </Button>
+          </Card>
 
-          <div className="rounded-card border border-border bg-surface p-6 shadow-card">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Instagram className="h-6 w-6 text-primary" aria-hidden="true" />
-                <div>
-                  <h2 className="font-heading text-lg font-bold text-ink">Instagram</h2>
-                  <p className="text-xs text-ink-2">
-                    Professional accounts via Meta Graph API
-                  </p>
-                </div>
+          <Card
+            title="Instagram"
+            subtitle="Professional accounts via Meta Graph API"
+            action={
+              <div className="flex items-center gap-2">
+                {!overview?.feature_instagram && <Badge tone="neutral">Feature flag off</Badge>}
+                <IconTile icon={Instagram} tone="primary" size="sm" />
               </div>
-              {!overview?.feature_instagram && (
-                <span className="rounded-input border border-border bg-bg-soft px-2 py-0.5 text-xs font-medium text-ink-2">
-                  Feature flag off
-                </span>
-              )}
-            </div>
-            <button
-              type="button"
+            }
+          >
+            <Button
+              variant="outline"
+              className="w-full"
               disabled={
                 !user?.email_verified_at ||
                 !overview?.feature_instagram ||
                 busyId === "connect-instagram"
               }
               onClick={() => handleConnect("instagram")}
-              className="mt-4 min-h-[44px] w-full rounded-button border border-border bg-bg-soft px-4 py-2 text-sm font-semibold text-ink hover:border-primary disabled:opacity-50"
             >
-              {overview?.feature_instagram
-                ? "Connect Instagram"
-                : "Pending Meta App Review"}
-            </button>
-          </div>
+              {overview?.feature_instagram ? "Connect Instagram" : "Pending Meta App Review"}
+            </Button>
+          </Card>
         </div>
 
-        {/* Active connections list */}
-        <section className="rounded-card border border-border bg-surface p-6 shadow-card">
-          <h2 className="font-heading text-lg font-bold text-ink">Your Connections</h2>
-          <div className="mt-4">
-            {loading ? (
-              <LoadingSkeleton rows={2} />
-            ) : !overview?.accounts?.length ? (
-              <EmptyState
-                title="No platforms connected yet"
-                description="Connect YouTube above (runs with clearly labelled Demo data in mock mode) or upload a CSV export below."
-              />
-            ) : (
-              <div className="space-y-3">
-                {overview.accounts.map((acct) => (
-                  <div
-                    key={acct.id}
-                    className="flex flex-wrap items-center justify-between gap-4 rounded-input border border-border bg-bg-soft p-4"
-                  >
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-heading text-base font-semibold capitalize text-ink">
-                          {acct.platform}
-                        </span>
-                        {acct.provenance === "demo" && <DemoBadge />}
-                        <span
-                          className={`rounded-input px-2 py-0.5 text-xs font-semibold ${
-                            acct.status === "active"
-                              ? "bg-success/10 text-success"
-                              : "bg-warning/10 text-warning"
-                          }`}
-                        >
-                          {acct.status}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs text-ink-2">
-                        {acct.channels.map((c) => `${c.title} (${c.handle})`).join(", ") ||
-                          acct.external_id}
-                      </p>
-                      <p className="text-xs text-ink-2">
-                        Last synced:{" "}
-                        {acct.last_synced_at
-                          ? new Date(acct.last_synced_at).toLocaleString()
-                          : "Never"}
-                      </p>
-                    </div>
-
+        <Card title="Your Connections" subtitle="Sync fresh snapshots or revoke tokens at any time">
+          {loading ? (
+            <LoadingSkeleton rows={2} />
+          ) : !overview?.accounts?.length ? (
+            <EmptyState
+              title="No platforms connected yet"
+              description="Connect YouTube above (runs with clearly labelled Demo data in mock mode) or upload a CSV export below."
+            />
+          ) : (
+            <div className="space-y-3">
+              {overview.accounts.map((acct) => (
+                <div
+                  key={acct.id}
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-button border border-border bg-bg-soft/75 p-4"
+                >
+                  <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={busyId === acct.id}
-                        onClick={() => handleSync(acct.id)}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-button border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:border-primary"
-                      >
-                        <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                        {busyId === acct.id ? "Syncing…" : "Sync now"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDisconnectModal(acct)}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-button border border-danger/40 bg-surface px-3.5 py-2 text-xs font-semibold text-danger hover:bg-danger/5"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        Disconnect
-                      </button>
+                      <span className="font-heading text-base font-bold capitalize text-ink">
+                        {acct.platform}
+                      </span>
+                      {acct.provenance === "demo" && <DemoBadge />}
+                      <Badge tone={acct.status === "active" ? "success" : "warning"}>
+                        {acct.status}
+                      </Badge>
                     </div>
+                    <p className="mt-1 text-xs text-ink-2">
+                      {acct.channels.map((c) => `${c.title} (${c.handle})`).join(", ") ||
+                        acct.external_id}
+                    </p>
+                    <p className="text-xs text-ink-2">
+                      Last synced:{" "}
+                      {acct.last_synced_at
+                        ? new Date(acct.last_synced_at).toLocaleString()
+                        : "Never"}
+                    </p>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
 
-        {/* CSV Upload fallback */}
-        <section className="rounded-card border border-border bg-surface p-6 shadow-card">
-          <h2 className="font-heading text-lg font-bold text-ink">CSV Analytics Import</h2>
-          <p className="mt-1 text-xs text-ink-2">
-            Fallback when API access or CTR is unavailable. Required columns:{" "}
-            <code>title, published_at, views</code> (optional:{" "}
-            <code>likes, comments, shares, ctr, avg_view_duration</code>).
-          </p>
-          <form onSubmit={handleCsvUpload} className="mt-4 flex flex-wrap items-end gap-3">
-            <div>
-              <label htmlFor="csv-platform" className="block text-xs font-medium text-ink">
-                Platform
-              </label>
-              <select
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={busyId === acct.id}
+                      onClick={() => handleSync(acct.id)}
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                      {busyId === acct.id ? "Syncing…" : "Sync now"}
+                    </Button>
+                    <Button
+                      variant="danger-outline"
+                      size="sm"
+                      onClick={() => setDisconnectModal(acct)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Disconnect
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+
+        <Card
+          title="CSV Analytics Import"
+          subtitle="Fallback when API access or CTR is unavailable. Required columns: title, published_at, views."
+        >
+          <form onSubmit={handleCsvUpload} className="flex flex-wrap items-end gap-3">
+            <div className="w-40">
+              <Select
                 id="csv-platform"
+                label="Platform"
                 value={csvPlatform}
                 onChange={(e) => setCsvPlatform(e.target.value)}
-                className="mt-1 min-h-[44px] rounded-input border border-border bg-surface px-3 py-2 text-sm"
               >
                 <option value="youtube">YouTube</option>
                 <option value="instagram">Instagram</option>
-              </select>
+              </Select>
             </div>
-            <div className="flex-1 min-w-[200px]">
-              <label htmlFor="csv-file" className="block text-xs font-medium text-ink">
-                CSV file (max 5 MB)
+            <div className="min-w-[200px] flex-1">
+              <label htmlFor="csv-file" className="block space-y-1.5 text-xs font-medium text-ink">
+                <span>CSV file (max 5 MB)</span>
+                <input
+                  id="csv-file"
+                  type="file"
+                  accept=".csv,text/csv"
+                  onChange={(e) => setCsvFile(e.target.files?.[0] || null)}
+                  className="block w-full rounded-input border border-border bg-surface px-3 py-2 text-sm text-ink-2"
+                />
               </label>
-              <input
-                id="csv-file"
-                type="file"
-                accept=".csv,text/csv"
-                onChange={(e) => setCsvFile(e.target.files?.[0] || null)}
-                className="mt-1 block w-full text-sm text-ink-2"
-              />
             </div>
-            <button
-              type="submit"
-              disabled={!csvFile || uploading || !user?.email_verified_at}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-button bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-50"
-            >
+            <Button type="submit" disabled={!csvFile || uploading || !user?.email_verified_at}>
               <Upload className="h-4 w-4" aria-hidden="true" />
               {uploading ? "Importing…" : "Upload CSV"}
-            </button>
+            </Button>
           </form>
-        </section>
+        </Card>
 
-        {/* Metric availability explainer */}
         {availability && (
-          <section className="rounded-card border border-border bg-surface p-6 shadow-card">
-            <div className="flex items-center gap-2">
-              <Info className="h-5 w-5 text-primary" aria-hidden="true" />
-              <h2 className="font-heading text-lg font-bold text-ink">
-                Platform Metric Availability
-              </h2>
-            </div>
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <Card
+            title="Platform Metric Availability"
+            subtitle="Clear explanations of which metrics each official API provides"
+            action={<IconTile icon={Info} tone="primary" size="sm" />}
+          >
+            <div className="grid gap-4 md:grid-cols-2">
               {Object.entries(availability).map(([plat, metrics]) => (
-                <div key={plat} className="rounded-input border border-border bg-bg-soft p-4">
+                <div
+                  key={plat}
+                  className="rounded-button border border-border bg-bg-soft/75 p-4"
+                >
                   <h3 className="font-heading text-sm font-bold capitalize text-ink">{plat}</h3>
-                  <ul className="mt-2 space-y-2 text-xs">
+                  <ul className="mt-2.5 space-y-2 text-xs">
                     {Object.entries(metrics).map(([name, info]) => (
                       <li key={name} className="flex items-start justify-between gap-2">
                         <div>
                           <span className="font-semibold text-ink">{name}: </span>
                           <span className="text-ink-2">{info.reason}</span>
                         </div>
-                        <span
-                          className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                            info.available
-                              ? "bg-success/10 text-success"
-                              : "bg-warning/10 text-warning"
-                          }`}
-                        >
+                        <Badge tone={info.available ? "success" : "warning"}>
                           {info.available ? "Available" : "Unavailable"}
-                        </span>
+                        </Badge>
                       </li>
                     ))}
                   </ul>
                 </div>
               ))}
             </div>
-          </section>
+          </Card>
         )}
 
-        {/* Disconnect confirmation modal */}
-        {disconnectModal && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Disconnect account"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-4"
-          >
-            <div className="w-full max-w-md rounded-card border border-border bg-surface p-6 shadow-popover">
-              <h2 className="font-heading text-lg font-bold text-ink">
-                Disconnect {disconnectModal.platform}?
-              </h2>
-              <p className="mt-2 text-sm text-ink-2">
-                Your OAuth tokens will be revoked and deleted immediately. Choose whether to keep
-                your historical analytics snapshots or delete all synced data.
-              </p>
-              <div className="mt-5 flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleDisconnect(disconnectModal.id, false)}
-                  className="min-h-[44px] rounded-button border border-border bg-bg-soft px-4 py-2 text-sm font-semibold text-ink hover:border-primary"
-                >
-                  Disconnect & keep historical data
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDisconnect(disconnectModal.id, true)}
-                  className="min-h-[44px] rounded-button bg-danger px-4 py-2 text-sm font-semibold text-white"
-                >
-                  Disconnect & delete all synced data
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDisconnectModal(null)}
-                  className="min-h-[44px] text-sm font-medium text-ink-2 hover:text-ink"
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
+        <Modal
+          open={Boolean(disconnectModal)}
+          onClose={() => setDisconnectModal(null)}
+          title={disconnectModal ? `Disconnect ${disconnectModal.platform}?` : "Disconnect"}
+        >
+          <p className="text-sm text-ink-2">
+            Your OAuth tokens will be revoked and deleted immediately. Choose whether to keep your
+            historical analytics snapshots or delete all synced data.
+          </p>
+          <div className="mt-5 flex flex-col gap-2.5">
+            <Button
+              variant="outline"
+              onClick={() => handleDisconnect(disconnectModal.id, false)}
+            >
+              Disconnect &amp; keep historical data
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => handleDisconnect(disconnectModal.id, true)}
+            >
+              Disconnect &amp; delete all synced data
+            </Button>
+            <Button variant="ghost" onClick={() => setDisconnectModal(null)}>
+              Cancel
+            </Button>
           </div>
-        )}
+        </Modal>
       </div>
     </AppShell>
   );

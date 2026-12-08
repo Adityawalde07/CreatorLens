@@ -12,10 +12,19 @@
   --ink-muted: #8A86A6;
   --primary: #6D4AFF;
   --primary-hover: #5936E6;
+  --primary-soft: #EFEBFF;
   --accent: #3B82F6;
+  --accent-soft: #EFF6FF;
   --success: #168A5B;
+  --success-soft: #ECFDF5;
   --warning: #B7791F;
+  --warning-soft: #FFFBEB;
   --danger: #C53030;
+  --danger-soft: #FEF2F2;
+  --hero-gradient-from: #F3EEFF;
+  --hero-gradient-to: #FAF8FF;
+  --dark-panel-from: #241954;
+  --dark-panel-to: #160F38;
 }
 
 body {
@@ -27,6 +36,22 @@ body {
 
 h1, h2, h3, h4 {
   font-family: "Plus Jakarta Sans", Inter, "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.bg-lavender-canvas {
+  background: linear-gradient(155deg, var(--hero-gradient-from) 0%, var(--hero-gradient-to) 55%, #FFFFFF 100%);
+}
+
+.bg-auth-panel {
+  background: linear-gradient(160deg, var(--dark-panel-from) 0%, var(--dark-panel-to) 100%);
+}
+
+.card-frosted {
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 20px rgba(31, 27, 58, 0.05);
 }
 
 :focus-visible {

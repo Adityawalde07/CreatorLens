@@ -1,7 +1,7 @@
-import { Plus } from "lucide-react";
+import { FlaskConical, Plus } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import AppShell from "../components/AppShell";
-import { EmptyState, ErrorState, LoadingSkeleton } from "../components/ui/StateViews";
+import { Badge, Button, Card, EmptyState, ErrorState, IconTile, Input, LoadingSkeleton } from "../components/ui";
 import api, { getErrorMessage } from "../lib/api";
 
 export default function ExperimentsPage() {
@@ -70,43 +70,35 @@ export default function ExperimentsPage() {
 
       {!loading && !error && (
         <div className="space-y-6">
-          <form
-            onSubmit={handleCreate}
-            className="rounded-card border border-border bg-surface p-6 shadow-card space-y-4"
+          <Card
+            title="Start a New Experiment"
+            subtitle="For randomized A/B thumbnail tests, pair this log with YouTube Studio's Test & Compare."
+            action={<IconTile icon={FlaskConical} tone="primary" size="sm" />}
           >
-            <div>
-              <h2 className="font-heading text-lg font-bold text-ink">Start a New Experiment</h2>
-              <p className="text-xs text-ink-2">
-                For randomized A/B thumbnail tests, pair this log with YouTube Studio&apos;s Test
-                &amp; Compare.
-              </p>
-            </div>
-            <div className="grid gap-3 md:grid-cols-2">
-              <input
-                aria-label="Experiment hypothesis"
-                value={hypothesis}
-                onChange={(e) => setHypothesis(e.target.value)}
-                placeholder="Hypothesis (e.g., Shorter 45-char titles lift click rate)"
-                className="min-h-[42px] rounded-input border border-border px-3 text-sm text-ink"
-                required
-              />
-              <input
-                aria-label="Experiment change"
-                value={change}
-                onChange={(e) => setChange(e.target.value)}
-                placeholder="Specific change applied to upcoming uploads"
-                className="min-h-[42px] rounded-input border border-border px-3 text-sm text-ink"
-                required
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={creating}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-button bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60"
-            >
-              <Plus className="h-4 w-4" /> {creating ? "Starting..." : "Launch Experiment"}
-            </button>
-          </form>
+            <form onSubmit={handleCreate} className="space-y-4">
+              <div className="grid gap-3 md:grid-cols-2">
+                <Input
+                  id="exp-hypothesis"
+                  aria-label="Experiment hypothesis"
+                  value={hypothesis}
+                  onChange={(e) => setHypothesis(e.target.value)}
+                  placeholder="Hypothesis (e.g., Shorter 45-char titles lift click rate)"
+                  required
+                />
+                <Input
+                  id="exp-change"
+                  aria-label="Experiment change"
+                  value={change}
+                  onChange={(e) => setChange(e.target.value)}
+                  placeholder="Specific change applied to upcoming uploads"
+                  required
+                />
+              </div>
+              <Button type="submit" disabled={creating}>
+                <Plus className="h-4 w-4" /> {creating ? "Starting…" : "Launch Experiment"}
+              </Button>
+            </form>
+          </Card>
 
           {experiments.length === 0 ? (
             <EmptyState
@@ -116,42 +108,34 @@ export default function ExperimentsPage() {
           ) : (
             <div className="space-y-4">
               {experiments.map((exp) => (
-                <article
-                  key={exp.id}
-                  className="rounded-card border border-border bg-surface p-5 shadow-card space-y-3"
-                >
+                <article key={exp.id} className="card-frosted rounded-card p-5 space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <span className="inline-block rounded-badge border border-border bg-bg-soft px-2.5 py-0.5 text-xs font-semibold uppercase text-primary">
+                      <Badge tone={exp.status === "active" ? "primary" : "success"} className="uppercase">
                         {exp.status}
-                      </span>
-                      <h3 className="mt-1 font-heading text-base font-bold text-ink">
+                      </Badge>
+                      <h3 className="mt-1.5 font-heading text-base font-bold text-ink">
                         {exp.hypothesis}
                       </h3>
                       <p className="text-xs text-ink-2">Change: {exp.change}</p>
                     </div>
                     {exp.status === "active" && (
-                      <button
-                        type="button"
-                        onClick={() => handleClose(exp.id)}
-                        className="min-h-[38px] rounded-button border border-primary px-4 text-xs font-semibold text-primary hover:bg-bg-soft"
-                      >
-                        Close & Compare Results
-                      </button>
+                      <Button variant="outline" size="sm" onClick={() => handleClose(exp.id)}>
+                        Close &amp; Compare Results
+                      </Button>
                     )}
                   </div>
 
                   {exp.before && (
                     <p className="text-xs text-ink-2">
                       Control group ({exp.before.sample_size} prior videos):{" "}
-                      <strong className="text-ink">{exp.before.median_views}</strong> median
-                      views
+                      <strong className="text-ink">{exp.before.median_views}</strong> median views
                     </p>
                   )}
 
                   {exp.result && (
-                    <div className="rounded-input border border-border bg-bg-soft p-3 text-xs space-y-1">
-                      <p className="font-semibold text-ink">
+                    <div className="rounded-button border border-border bg-bg-soft p-3.5 text-xs space-y-1">
+                      <p className="font-bold text-ink">
                         {exp.result.label}:{" "}
                         {exp.result.observed_views_change_pct !== undefined
                           ? `${exp.result.observed_views_change_pct}% vs control`

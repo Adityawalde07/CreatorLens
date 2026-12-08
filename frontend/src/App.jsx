@@ -7,6 +7,7 @@ import AssistantPage from "./pages/AssistantPage";
 import AuthPage from "./pages/AuthPage";
 import ConnectionsPage from "./pages/ConnectionsPage";
 import DashboardPage from "./pages/DashboardPage";
+import DesignSystemPage from "./pages/DesignSystemPage";
 import ExperimentsPage from "./pages/ExperimentsPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import GrowthTrackingPage from "./pages/GrowthTrackingPage";
@@ -26,6 +27,7 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/design-system" element={<DesignSystemPage />} />
             <Route path="/login" element={<AuthPage initialMode="login" />} />
             <Route path="/signup" element={<AuthPage initialMode="signup" />} />
             <Route path="/verify-email" element={<VerifyEmailPage />} />

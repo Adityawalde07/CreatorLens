@@ -1,7 +1,7 @@
 import { Download, Image as ImageIcon, Plus, Trash2, Users } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import AppShell from "../components/AppShell";
-import { EmptyState, ErrorState, LoadingSkeleton } from "../components/ui/StateViews";
+import { Badge, Button, Card, EmptyState, ErrorState, IconTile, LoadingSkeleton } from "../components/ui";
 import api, { getErrorMessage } from "../lib/api";
 
 export default function ReportsPage() {
@@ -14,12 +14,10 @@ export default function ReportsPage() {
   const [error, setError] = useState("");
   const [generating, setGenerating] = useState(false);
 
-  // Calendar create form
   const [calTitle, setCalTitle] = useState("");
   const [calPlatform, setCalPlatform] = useState("youtube");
   const [calDate, setCalDate] = useState("2026-12-20T14:00");
 
-  // Thumbnail analyser
   const [thumbResult, setThumbResult] = useState(null);
   const [thumbBusy, setThumbBusy] = useState(false);
 
@@ -146,85 +144,73 @@ export default function ReportsPage() {
 
       {!loading && !error && (
         <div className="space-y-6">
-          {/* PDF Reports */}
-          <section className="rounded-card border border-border bg-surface p-6 shadow-card space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-heading text-lg font-bold text-ink">PDF Performance Reports</h2>
-                <p className="text-xs text-ink-2">
-                  Downloadable weekly or monthly snapshots with charts and action summaries.
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
+          <Card
+            title="PDF Performance Reports"
+            subtitle="Downloadable weekly or monthly snapshots with charts and action summaries."
+            action={
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  size="sm"
                   disabled={generating}
                   onClick={() => handleGenerateReport("weekly")}
-                  className="min-h-[40px] rounded-button bg-primary px-4 text-xs font-semibold text-white hover:bg-primary-hover disabled:opacity-60"
                 >
                   Generate Weekly PDF
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   disabled={generating}
                   onClick={() => handleGenerateReport("monthly")}
-                  className="min-h-[40px] rounded-button border border-border bg-surface px-4 text-xs font-semibold text-ink hover:border-primary disabled:opacity-60"
                 >
                   Generate Monthly PDF
-                </button>
+                </Button>
               </div>
-            </div>
-
+            }
+          >
             {reports.length === 0 ? (
               <EmptyState
                 title="No reports generated yet"
                 description="Generate your first weekly or monthly PDF report above."
               />
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {reports.map((rep) => (
                   <div
                     key={rep.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-input border border-border bg-bg-soft p-3.5"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-button border border-border bg-bg-soft/75 p-4"
                   >
                     <div>
-                      <p className="text-sm font-semibold capitalize text-ink">
+                      <p className="text-sm font-bold capitalize text-ink">
                         {rep.period} Growth Report
                       </p>
                       <p className="text-xs text-ink-2">
                         Generated {new Date(rep.created_at).toLocaleDateString()}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDownloadReport(rep)}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-button border border-primary bg-surface px-3 text-xs font-semibold text-primary hover:bg-bg-soft"
-                    >
+                    <Button variant="outline" size="sm" onClick={() => handleDownloadReport(rep)}>
                       <Download className="h-3.5 w-3.5" /> Download PDF
-                    </button>
+                    </Button>
                   </div>
                 ))}
               </div>
             )}
-          </section>
+          </Card>
 
-          {/* Content Calendar */}
-          <section className="rounded-card border border-border bg-surface p-6 shadow-card space-y-4">
-            <h2 className="font-heading text-lg font-bold text-ink">Content Calendar</h2>
-            <form onSubmit={handleAddCalendarItem} className="flex flex-wrap items-center gap-2">
+          <Card title="Content Calendar" subtitle="Stay consistent with a visual upload schedule">
+            <form onSubmit={handleAddCalendarItem} className="mb-4 flex flex-wrap items-center gap-2.5">
               <input
                 aria-label="Planned upload title"
                 value={calTitle}
                 onChange={(e) => setCalTitle(e.target.value)}
                 placeholder="Planned video or reel title"
-                className="min-h-[40px] flex-1 min-w-[200px] rounded-input border border-border px-3 text-sm text-ink"
+                className="min-h-[42px] min-w-[200px] flex-1 rounded-input border border-border bg-surface px-3.5 text-sm text-ink"
                 required
               />
               <select
                 aria-label="Calendar platform"
                 value={calPlatform}
                 onChange={(e) => setCalPlatform(e.target.value)}
-                className="min-h-[40px] rounded-input border border-border bg-surface px-3 text-sm text-ink"
+                className="min-h-[42px] rounded-input border border-border bg-surface px-3 text-sm text-ink"
               >
                 <option value="youtube">YouTube</option>
                 <option value="instagram">Instagram</option>
@@ -234,14 +220,11 @@ export default function ReportsPage() {
                 type="datetime-local"
                 value={calDate}
                 onChange={(e) => setCalDate(e.target.value)}
-                className="min-h-[40px] rounded-input border border-border px-3 text-sm text-ink"
+                className="min-h-[42px] rounded-input border border-border bg-surface px-3 text-sm text-ink"
               />
-              <button
-                type="submit"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-button bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover"
-              >
+              <Button type="submit" size="sm" className="min-h-[42px]">
                 <Plus className="h-4 w-4" /> Schedule
-              </button>
+              </Button>
             </form>
 
             {calendarItems.length === 0 ? (
@@ -250,17 +233,17 @@ export default function ReportsPage() {
                 description="Add upcoming video ideas above to maintain your target upload cadence."
               />
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {calendarItems.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-3 rounded-input border border-border bg-bg-soft p-3"
+                    className="flex items-center justify-between gap-3 rounded-button border border-border bg-bg-soft/75 p-3.5"
                   >
                     <div>
-                      <p className="text-sm font-medium text-ink">{item.title}</p>
+                      <p className="text-sm font-semibold text-ink">{item.title}</p>
                       <p className="text-xs text-ink-2">
                         {item.platform} · {new Date(item.scheduled_at).toLocaleString()} ·{" "}
-                        {item.status}
+                        <Badge tone="neutral">{item.status}</Badge>
                       </p>
                     </div>
                     <button
@@ -275,23 +258,15 @@ export default function ReportsPage() {
                 ))}
               </div>
             )}
-          </section>
+          </Card>
 
-          {/* Thumbnail Readability Analyser */}
-          <section className="rounded-card border border-border bg-surface p-6 shadow-card space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="font-heading text-lg font-bold text-ink">
-                  Thumbnail Readability Analyser
-                </h2>
-                <p className="text-xs text-ink-2">
-                  Measures resolution, brightness, contrast, and visual clutter. Never claims to
-                  predict views.
-                </p>
-              </div>
-              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-button border border-primary bg-surface px-4 text-xs font-semibold text-primary hover:bg-bg-soft">
+          <Card
+            title="Thumbnail Readability Analyser"
+            subtitle="Measures resolution, brightness, contrast, and visual clutter. Never claims to predict views."
+            action={
+              <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-button border border-primary bg-surface px-4 text-xs font-semibold text-primary transition hover:bg-bg-soft">
                 <ImageIcon className="h-4 w-4" />
-                {thumbBusy ? "Analysing..." : "Upload Thumbnail (PNG/JPG)"}
+                {thumbBusy ? "Analysing…" : "Upload Thumbnail (PNG/JPG)"}
                 <input
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
@@ -299,10 +274,10 @@ export default function ReportsPage() {
                   className="hidden"
                 />
               </label>
-            </div>
-
+            }
+          >
             {thumbResult && (
-              <div className="rounded-input border border-border bg-bg-soft p-4 space-y-2 text-xs">
+              <div className="rounded-button border border-border bg-bg-soft/75 p-4 space-y-2 text-xs">
                 <div className="grid gap-3 sm:grid-cols-4">
                   <div>
                     <span className="text-ink-2">Resolution:</span>{" "}
@@ -331,16 +306,12 @@ export default function ReportsPage() {
                 <p className="italic text-ink-2">{thumbResult.note}</p>
               </div>
             )}
-          </section>
+          </Card>
 
-          {/* Optional Peer Benchmarking */}
-          <section className="rounded-card border border-border bg-surface p-6 shadow-card space-y-2">
-            <div className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-primary" />
-              <h2 className="font-heading text-base font-bold text-ink">
-                Public Peer Benchmarking
-              </h2>
-            </div>
+          <Card
+            title="Public Peer Benchmarking"
+            action={<IconTile icon={Users} tone="primary" size="sm" />}
+          >
             {benchmarkDisabled && (
               <p className="text-xs text-ink-2">
                 Peer benchmarking is disabled in this environment (<code>FEATURE_BENCHMARKING</code>
@@ -348,7 +319,7 @@ export default function ReportsPage() {
               </p>
             )}
             {benchmark && (
-              <div className="text-xs space-y-1 text-ink-2">
+              <div className="space-y-1 text-xs text-ink-2">
                 <p className="font-semibold text-ink">
                   Peer group: {benchmark.niche} ({benchmark.size_band})
                 </p>
@@ -362,7 +333,7 @@ export default function ReportsPage() {
                 <p className="italic">{benchmark.limits}</p>
               </div>
             )}
-          </section>
+          </Card>
         </div>
       )}
     </AppShell>

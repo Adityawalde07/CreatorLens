@@ -1,6 +1,8 @@
 import { ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { AuthShowcaseIllustration } from "../components/illustrations/CreatorIllustrations";
+import { Button, Input, Tabs } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../lib/api";
 import { PRODUCT_NAME } from "../lib/constants";
@@ -20,6 +22,12 @@ export default function AuthPage({ initialMode = "login" }) {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const handleModeChange = (nextMode) => {
+    setMode(nextMode);
+    setError("");
+    if (nextMode === "signup") setNeeds2FA(false);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -32,9 +40,7 @@ export default function AuthPage({ initialMode = "login" }) {
         navigate(dest, { replace: true });
       } else {
         await register({ email, password, displayName });
-        setInfo(
-          "Account created! Check your email for the verification link, then sign in."
-        );
+        setInfo("Account created! Check your email for the verification link, then sign in.");
         setMode("login");
         setPassword("");
       }
@@ -51,73 +57,49 @@ export default function AuthPage({ initialMode = "login" }) {
   };
 
   return (
-    <div className="min-h-screen bg-bg-soft px-4 py-8 sm:flex sm:items-center sm:justify-center">
+    <div className="bg-lavender-canvas min-h-screen px-4 py-8 sm:flex sm:items-center sm:justify-center">
       <div className="grid w-full max-w-4xl overflow-hidden rounded-card border border-border bg-surface shadow-popover md:grid-cols-2">
-        {/* Brand left panel matching mockup #1 */}
-        <div className="flex flex-col justify-between bg-ink p-8 text-white">
+        {/* Dark indigo-violet left panel matching mockup #1 */}
+        <div className="bg-auth-panel flex flex-col justify-between p-8 text-white">
           <div>
             <Link to="/" className="inline-flex items-center gap-2.5">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-input bg-primary text-sm font-bold text-white">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-button bg-primary text-sm font-bold text-white shadow-card">
                 CL
               </span>
-              <span className="font-heading text-xl font-bold">{PRODUCT_NAME}</span>
+              <div>
+                <span className="font-heading text-xl font-extrabold tracking-tight">
+                  {PRODUCT_NAME}
+                </span>
+                <p className="text-xs text-white/75">Analyze. Improve. Grow.</p>
+              </div>
             </Link>
-            <p className="mt-2 text-sm text-white/80">Analyze. Improve. Grow.</p>
           </div>
 
-          <div className="my-10">
-            <h2 className="font-heading text-2xl font-bold leading-snug">
-              Understand your content and test what actually works.
-            </h2>
-            <p className="mt-3 text-sm text-white/80">
-              Official OAuth connections only. Your tokens stay encrypted, and every
-              recommendation shows its evidence and confidence.
+          <div className="my-6 space-y-4 text-center">
+            <p className="font-heading text-lg font-semibold leading-snug text-white/95">
+              Turn your content into a growing community with evidence-backed insights.
             </p>
+            <AuthShowcaseIllustration />
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-white/75">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-            <span>Private by design — we never ask for social media passwords.</span>
+          <div className="flex items-center gap-2.5 rounded-button border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs text-white/80">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-primary-soft" aria-hidden="true" />
+            <span>Official OAuth connections only — we never ask for social passwords.</span>
           </div>
         </div>
 
-        {/* Form right panel */}
+        {/* Clean form right panel */}
         <div className="p-6 sm:p-8">
-          <div role="tablist" aria-label="Authentication mode" className="grid grid-cols-2 gap-2 rounded-button bg-bg-soft p-1">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "login"}
-              onClick={() => {
-                setMode("login");
-                setError("");
-              }}
-              className={`min-h-[44px] rounded-input text-sm font-semibold transition-colors ${
-                mode === "login"
-                  ? "bg-surface text-ink shadow-card"
-                  : "text-ink-2 hover:text-ink"
-              }`}
-            >
-              Login
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "signup"}
-              onClick={() => {
-                setMode("signup");
-                setError("");
-                setNeeds2FA(false);
-              }}
-              className={`min-h-[44px] rounded-input text-sm font-semibold transition-colors ${
-                mode === "signup"
-                  ? "bg-surface text-ink shadow-card"
-                  : "text-ink-2 hover:text-ink"
-              }`}
-            >
-              Sign Up
-            </button>
-          </div>
+          <Tabs
+            ariaLabel="Authentication mode"
+            value={mode}
+            onChange={handleModeChange}
+            variant="underline"
+            items={[
+              { value: "login", label: "Login" },
+              { value: "signup", label: "Sign Up" },
+            ]}
+          />
 
           <div className="mt-6">
             <h1 className="font-heading text-2xl font-bold text-ink">
@@ -126,14 +108,14 @@ export default function AuthPage({ initialMode = "login" }) {
             <p className="mt-1 text-sm text-ink-2">
               {mode === "login"
                 ? "Sign in to review your channel findings and tracking plan."
-                : "Connect YouTube after you verify your email."}
+                : "Verify your email, then connect YouTube via official OAuth."}
             </p>
           </div>
 
           {error && (
             <div
               role="alert"
-              className="mt-4 rounded-input border border-danger/40 bg-danger/5 px-3.5 py-2.5 text-sm text-danger"
+              className="mt-4 rounded-button border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
             >
               {error}
             </div>
@@ -142,7 +124,7 @@ export default function AuthPage({ initialMode = "login" }) {
           {info && (
             <div
               role="status"
-              className="mt-4 rounded-input border border-success/40 bg-success/5 px-3.5 py-2.5 text-sm text-success"
+              className="mt-4 rounded-button border border-success/30 bg-success-soft px-3.5 py-2.5 text-sm text-success"
             >
               {info}{" "}
               <Link to="/verify-email" className="font-semibold underline">
@@ -153,53 +135,43 @@ export default function AuthPage({ initialMode = "login" }) {
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             {mode === "signup" && (
-              <div>
-                <label htmlFor="displayName" className="block text-sm font-medium text-ink">
-                  Creator or channel name
-                </label>
-                <input
-                  id="displayName"
-                  type="text"
-                  required
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="Asha"
-                  className="mt-1 w-full rounded-input border border-border bg-surface px-3.5 py-2.5 text-sm text-ink"
-                />
-              </div>
+              <Input
+                id="displayName"
+                label="Creator or channel name"
+                type="text"
+                required
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Asha"
+              />
             )}
 
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-ink">
-                Email address
-              </label>
-              <input
-                id="email"
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="mt-1 w-full rounded-input border border-border bg-surface px-3.5 py-2.5 text-sm text-ink"
-              />
-            </div>
+            <Input
+              id="email"
+              label="Email address"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+            />
 
             <div>
-              <div className="flex items-center justify-between">
-                <label htmlFor="password" className="block text-sm font-medium text-ink">
+              <div className="mb-1.5 flex items-center justify-between">
+                <label htmlFor="password" className="text-xs font-medium text-ink">
                   Password
                 </label>
                 {mode === "login" && (
                   <Link
                     to="/forgot-password"
-                    className="text-xs font-medium text-primary hover:underline"
+                    className="text-xs font-semibold text-primary hover:underline"
                   >
                     Forgot password?
                   </Link>
                 )}
               </div>
-              <input
+              <Input
                 id="password"
                 type="password"
                 required
@@ -207,47 +179,37 @@ export default function AuthPage({ initialMode = "login" }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••"
-                className="mt-1 w-full rounded-input border border-border bg-surface px-3.5 py-2.5 text-sm text-ink"
+                helper={
+                  mode === "signup"
+                    ? "At least 10 characters; avoid common breached passwords or your email name."
+                    : undefined
+                }
               />
-              {mode === "signup" && (
-                <p className="mt-1 text-xs text-ink-2">
-                  Use at least 10 characters. Avoid common breached passwords or your email name.
-                </p>
-              )}
             </div>
 
             {mode === "login" && needs2FA && (
-              <div>
-                <label htmlFor="totpCode" className="block text-sm font-medium text-ink">
-                  Two-factor authentication code
-                </label>
-                <input
-                  id="totpCode"
-                  type="text"
-                  required
-                  value={totpCode}
-                  onChange={(e) => setTotpCode(e.target.value)}
-                  placeholder="123456"
-                  className="mt-1 w-full rounded-input border border-border bg-surface px-3.5 py-2.5 text-sm text-ink"
-                />
-              </div>
+              <Input
+                id="totpCode"
+                label="Two-factor authentication code"
+                type="text"
+                required
+                value={totpCode}
+                onChange={(e) => setTotpCode(e.target.value)}
+                placeholder="123456"
+              />
             )}
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="min-h-[44px] w-full rounded-button bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60"
-            >
+            <Button type="submit" disabled={submitting} className="w-full">
               {submitting
                 ? "Please wait…"
                 : mode === "login"
                   ? "Login"
                   : "Create Account"}
-            </button>
+            </Button>
           </form>
 
           <p className="mt-5 text-center text-xs text-ink-2">
-            By continuing, you agree to our Privacy Policy & Terms (template drafts in{" "}
+            By continuing, you agree to our Privacy Policy &amp; Terms (template drafts in{" "}
             <code>docs/legal/</code>).
           </p>
         </div>

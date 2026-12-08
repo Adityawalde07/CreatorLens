@@ -50,6 +50,7 @@ CreatorLens AI is a web SaaS for beginner and growing creators. It connects thei
 ## 4a. Resolved Conflicts & Decisions (Autonomous Build)
 
 - **Brand name**: Resolved conflict between `mockup.png`/`design.md` ("CreatorWise") and `prd.md` ("CreatorLens AI"). Locked to **CreatorLens AI** via `PRODUCT_NAME` constant in backend and frontend.
+- **UI Rebuild Spec & Reference**: `docs/ui-spec.md` and `docs/ui-reference/` were absent in the repository, so `docs/design.md` (exact tokens, honesty/mockup corrections section 10), `docs/mockup.png` (9-screen visual layout reference), and `docs/rules.md` serve as the authoritative UI rebuild spec.
 - **Heatmap module path**: `docs/creatorlens_heatmaps.py` header mentions `backend/app/services/charts/heatmaps.py`, whereas `docs/architecture.md` section 3 specifies `backend/app/modules/reports/` under `backend/app/modules/`. Authority order (`architecture.md` > helper header) places it at `backend/app/modules/reports/heatmaps.py`.
 - **Git branch naming**: `docs/rules.md` mentions `feat/<id>-short-name`, while `antigravity-master-prompt.md` specifies `build/m<number>-<name>` per milestone. Using `build/m<number>-<name>` per master prompt, referencing task IDs in every commit message.
 - **Google Sign-In (`B-10`)**: Implemented behind `FEATURE_GOOGLE_SIGNIN=false` after core M6 tasks per master prompt section 5.
