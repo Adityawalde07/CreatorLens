@@ -107,6 +107,7 @@ Add newest first.
 
 | Date | Change | Who |
 |---|---|---|
+| 2026-12-08 | Rebuilt UI design system (`Primitives`, `DataDisplay`, `StateViews`, `Sidebar`, `TopBar`, SVG compositions, `/design-system`), updated all screens, fixed 390px overflow & icon tints via Playwright Visual QA (`docs/ui-qa/REPORT.md`) | Build Agent |
 | 2026-12-07 | Audited codebase: SQL window-function snapshot query, O(N) short/long split, outcome baseline slicing & upsert fix, leaf-to-parent hard delete, DRY load probe | Build Agent |
 | 2026-12-07 | Completed M7 Hardening, Landing/Settings UI, Security checklist (`S-01`..`S-21`), audits, load/backup scripts, and `FINAL_REPORT.md` | Build Agent |
 | 2026-12-07 | Completed M6 Growth system (`H-1`..`H-11`, `C-7`, `B-10`, `J-10`..`J-12`) | Build Agent |

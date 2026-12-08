@@ -160,7 +160,7 @@ export function Tabs({ items, value, onChange, variant = "pill", ariaLabel = "Se
 
 export function Card({ title, subtitle, action, className = "", children }) {
   return (
-    <section className={`card-frosted rounded-card p-6 ${className}`}>
+    <section className={`card-frosted min-w-0 overflow-hidden rounded-card p-5 sm:p-6 ${className}`}>
       {(title || subtitle || action) && (
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>

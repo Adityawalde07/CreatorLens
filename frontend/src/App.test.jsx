@@ -363,4 +363,12 @@ describe("App shell and M2 views", () => {
     fireEvent.change(confirmInput, { target: { value: "DELETE" } });
     expect(deleteBtn).not.toBeDisabled();
   });
+
+  it("renders design-system showcase with core primitives and states", async () => {
+    window.history.pushState({}, "", "/design-system");
+    render(<App />);
+    expect(await screen.findByText("CreatorLens AI Component Library")).toBeInTheDocument();
+    expect(screen.getByText("Required UI States")).toBeInTheDocument();
+    expect(screen.getByText("Custom SVG Illustrations")).toBeInTheDocument();
+  });
 });

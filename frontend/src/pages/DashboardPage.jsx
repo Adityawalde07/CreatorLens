@@ -217,6 +217,8 @@ export default function DashboardPage() {
                       <CartesianGrid strokeDasharray="4 4" stroke="#E6E1F5" vertical={false} />
                       <XAxis
                         dataKey="date"
+                        tickFormatter={(d) => (typeof d === "string" && d.length >= 10 ? d.slice(5) : d)}
+                        minTickGap={24}
                         tick={{ fontSize: 11, fill: "#5B5775" }}
                         axisLine={false}
                         tickLine={false}
@@ -308,7 +310,7 @@ export default function DashboardPage() {
                     key={item.id}
                     className="flex items-center justify-between gap-3 rounded-button border border-border bg-surface px-4 py-3"
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-ink">{item.title}</p>
                       <p className="text-xs capitalize text-ink-2">{item.kind}</p>
                     </div>

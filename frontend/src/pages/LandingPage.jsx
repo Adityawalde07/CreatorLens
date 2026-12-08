@@ -73,7 +73,7 @@ export default function LandingPage() {
           </Link>
           <nav
             aria-label="Public navigation"
-            className="flex items-center gap-5 text-sm font-medium text-ink-2"
+            className="flex items-center gap-3 text-sm font-medium text-ink-2 sm:gap-5"
           >
             <a href="#how-it-works" className="hidden hover:text-primary sm:inline">
               Features

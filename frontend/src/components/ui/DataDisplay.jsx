@@ -98,7 +98,7 @@ export function ProgressRing({ score = 0, max = 100, label = "Score", size = 148
 
 export function ChartCard({ title, subtitle, action, summary, children, className = "" }) {
   return (
-    <section className={`card-frosted rounded-card p-6 ${className}`}>
+    <section className={`card-frosted min-w-0 overflow-hidden rounded-card p-5 sm:p-6 ${className}`}>
       <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="font-heading text-lg font-bold text-ink">{title}</h2>

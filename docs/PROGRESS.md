@@ -35,6 +35,6 @@
 - Docker Desktop / PostgreSQL / Redis are not installed on this Windows host, so `docker compose up` and live Postgres RLS execution cannot be run locally without Docker. All Docker/Compose/Postgres/RLS code and tests will be written completely and verified via syntax/config checks and local test suites.
 
 ## Current Task Plan
-Milestones M0 through M7 build implementation is complete and verified cleanly via `scripts/verify.py` (43 backend pytest tests, 14 frontend Vitest tests, 82 OpenAPI paths, 67 frontend API calls verified, 0 `pip-audit` and `npm audit` vulnerabilities). Remaining `[ ]` tasks in `docs/task.md` (`A-8`, `A-9`, `K-4`, `L-2`..`L-7`) require live Postgres/Docker hosting, cloud OAuth verification, or human pilot launch and are documented in `HUMAN_TODO.md` and `docs/KNOWN_GAPS.md`.
+UI rebuild (Design system + all 9 reference screens + `/design-system` + 1440px/390px/360px Playwright Visual QA recorded in `docs/ui-qa/REPORT.md`) and full backend/frontend verification complete cleanly. Remaining `[ ]` tasks in `docs/task.md` (`A-8`, `A-9`, `K-4`, `L-2`..`L-7`) require live Postgres/Docker hosting, cloud OAuth verification, or human pilot launch and are documented in `HUMAN_TODO.md` and `docs/KNOWN_GAPS.md`.
 
-Last completed task: M7 (J-3, J-13..J-16, K-1..K-3, K-5..K-7, L-1) & docs/FINAL_REPORT.md
+Last completed task: UI Rebuild & Visual QA (Step A–D, `docs/ui-qa/REPORT.md`)

@@ -46,62 +46,72 @@ export function AuthShowcaseIllustration() {
 
 export function HeroCreatorIllustration() {
   return (
-    <div className="relative mx-auto w-full max-w-[440px]">
-      <svg
-        viewBox="0 0 420 320"
-        className="w-full"
-        role="img"
-        aria-label="Creator reviewing channel analytics on a laptop"
-      >
-        <defs>
-          <linearGradient id="heroAura" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#DDD6FE" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#EDE9FE" stopOpacity="0.4" />
-          </linearGradient>
-          <linearGradient id="hoodieGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#7C5CFF" />
-            <stop offset="100%" stopColor="#5936E6" />
-          </linearGradient>
-        </defs>
-        <circle cx="215" cy="168" r="132" fill="url(#heroAura)" />
-        {/* Background analytics bars */}
-        <rect x="275" y="182" width="22" height="72" rx="6" fill="#C4B5FD" />
-        <rect x="307" y="148" width="22" height="106" rx="6" fill="#A78BFA" />
-        <rect x="339" y="114" width="22" height="140" rx="6" fill="#6D4AFF" />
-        <path
-          d="M270 165 L350 96"
-          stroke="#6D4AFF"
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-        <polygon points="356,91 340,94 351,106" fill="#6D4AFF" />
+    <div className="relative mx-auto w-full max-w-[460px] py-4">
+      <div className="card-frosted overflow-hidden rounded-card p-5 shadow-popover">
+        <div className="flex items-center justify-between border-b border-border/80 pb-3">
+          <div className="flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full bg-danger/70" />
+            <span className="h-2.5 w-2.5 rounded-full bg-warning/70" />
+            <span className="h-2.5 w-2.5 rounded-full bg-success/70" />
+            <span className="ml-2 text-xs font-semibold text-ink-2">CreatorLens Studio</span>
+          </div>
+          <span className="rounded-badge bg-primary-soft px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+            Demo preview
+          </span>
+        </div>
 
-        {/* Stylized creator character */}
-        <ellipse cx="185" cy="262" rx="74" ry="18" fill="#1F1B3A" opacity="0.16" />
-        <path d="M122 254 C126 196, 244 196, 248 254 Z" fill="url(#hoodieGrad)" />
-        <circle cx="185" cy="148" r="36" fill="#FCD5B5" />
-        <path
-          d="M148 144 C148 112, 224 106, 222 146 C210 128, 166 126, 148 144 Z"
-          fill="#2D235C"
-        />
-        <circle cx="174" cy="148" r="3" fill="#1F1B3A" />
-        <circle cx="196" cy="148" r="3" fill="#1F1B3A" />
-        <path d="M176 161 Q185 168 194 161" fill="none" stroke="#9A5B47" strokeWidth="2.5" strokeLinecap="round" />
+        <div className="mt-4 grid grid-cols-3 gap-3">
+          <div className="rounded-button border border-border bg-bg-soft/80 p-3">
+            <p className="text-[11px] text-ink-2">28-Day Views</p>
+            <p className="mt-1 font-heading text-lg font-extrabold text-ink">12.5K</p>
+          </div>
+          <div className="rounded-button border border-border bg-bg-soft/80 p-3">
+            <p className="text-[11px] text-ink-2">Health Score</p>
+            <p className="mt-1 font-heading text-lg font-extrabold text-success">72 / 100</p>
+          </div>
+          <div className="rounded-button border border-border bg-bg-soft/80 p-3">
+            <p className="text-[11px] text-ink-2">Confidence</p>
+            <p className="mt-1 font-heading text-lg font-extrabold text-primary">High</p>
+          </div>
+        </div>
 
-        {/* Laptop */}
-        <rect x="132" y="200" width="106" height="62" rx="10" fill="#2A244A" />
-        <rect x="139" y="207" width="92" height="48" rx="6" fill="#F6F3FF" />
-        <circle cx="185" cy="231" r="8" fill="#6D4AFF" opacity="0.25" />
-        <rect x="116" y="258" width="138" height="10" rx="5" fill="#4338CA" />
-      </svg>
+        <div className="mt-4 rounded-button border border-border bg-surface p-3">
+          <svg
+            viewBox="0 0 360 130"
+            className="w-full"
+            role="img"
+            aria-label="CreatorLens Studio analytics preview curve"
+          >
+            <defs>
+              <linearGradient id="heroCurveFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#6D4AFF" stopOpacity="0.28" />
+                <stop offset="100%" stopColor="#6D4AFF" stopOpacity="0.02" />
+              </linearGradient>
+            </defs>
+            <line x1="16" y1="30" x2="344" y2="30" stroke="#E6E1F5" strokeDasharray="4 4" />
+            <line x1="16" y1="68" x2="344" y2="68" stroke="#E6E1F5" strokeDasharray="4 4" />
+            <line x1="16" y1="106" x2="344" y2="106" stroke="#E6E1F5" strokeDasharray="4 4" />
+            <path
+              d="M16 96 C64 92, 92 66, 134 72 C178 78, 212 42, 256 48 C292 52, 316 24, 344 22 L344 114 L16 114 Z"
+              fill="url(#heroCurveFill)"
+            />
+            <path
+              d="M16 96 C64 92, 92 66, 134 72 C178 78, 212 42, 256 48 C292 52, 316 24, 344 22"
+              fill="none"
+              stroke="#6D4AFF"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+            />
+            <circle cx="134" cy="72" r="4.5" fill="#6D4AFF" />
+            <circle cx="256" cy="48" r="4.5" fill="#6D4AFF" />
+            <circle cx="344" cy="22" r="5" fill="#168A5B" stroke="#FFFFFF" strokeWidth="2" />
+          </svg>
+        </div>
 
-      <div className="card-frosted absolute right-2 top-4 rounded-card px-3.5 py-2.5 text-xs">
-        <p className="font-semibold text-ink">28-Day Views</p>
-        <p className="font-heading text-base font-bold text-primary">Observed trend · Demo</p>
-      </div>
-      <div className="card-frosted absolute left-0 bottom-8 rounded-card px-3.5 py-2.5 text-xs">
-        <p className="font-semibold text-ink">4-Pillar Health</p>
-        <p className="font-heading text-base font-bold text-success">Evidence-backed</p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-2">
+          <span>Finding: Hook retention drop at 0:18</span>
+          <span className="font-semibold text-primary">Observed trend · Caveat included</span>
+        </div>
       </div>
     </div>
   );

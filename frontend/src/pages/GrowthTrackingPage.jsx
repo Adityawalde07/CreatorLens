@@ -154,7 +154,14 @@ export default function GrowthTrackingPage() {
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="4 4" stroke="#E6E1F5" vertical={false} />
-                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#5B5775" }} axisLine={false} tickLine={false} />
+                      <XAxis
+                        dataKey="date"
+                        tickFormatter={(d) => (typeof d === "string" && d.length >= 10 ? d.slice(5) : d)}
+                        minTickGap={24}
+                        tick={{ fontSize: 11, fill: "#5B5775" }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
                       <YAxis tick={{ fontSize: 11, fill: "#5B5775" }} axisLine={false} tickLine={false} />
                       <Tooltip />
                       <Legend wrapperStyle={{ fontSize: 12 }} />
