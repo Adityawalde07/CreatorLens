@@ -55,7 +55,8 @@ export function StatCard({
 
 export function ProgressRing({ score = 0, max = 100, label = "Score", size = 148 }) {
   const clamped = Math.max(0, Math.min(max, Number(score) || 0));
-  const strokeWidth = 12;
+  const compact = size <= 110;
+  const strokeWidth = compact ? 9 : 12;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const progress = max > 0 ? clamped / max : 0;
@@ -86,10 +87,12 @@ export function ProgressRing({ score = 0, max = 100, label = "Score", size = 148
           strokeLinecap="round"
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="font-heading text-3xl font-extrabold text-ink">{clamped}</span>
-        <span className="text-xs font-medium text-ink-2">
-          /{max} {label}
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center leading-tight">
+        <span className={`font-heading font-extrabold text-ink ${compact ? "text-xl" : "text-3xl"}`}>
+          {clamped}
+        </span>
+        <span className={`font-medium text-ink-2 ${compact ? "text-[10px]" : "text-xs"}`}>
+          {compact ? `/${max}` : `/${max} ${label}`}
         </span>
       </div>
     </div>

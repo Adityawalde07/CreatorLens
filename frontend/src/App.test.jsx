@@ -95,8 +95,72 @@ vi.mock("./lib/api", () => ({
           data: { points: [{ date: "2026-11-28", views: 400, followers: 690, likes: 22 }] },
         });
       }
+      if (url === "/analytics/content/v1") {
+        return Promise.resolve({
+          data: {
+            id: "v1",
+            channel_id: "ch1",
+            platform: "youtube",
+            kind: "video",
+            title: "Lighting Test",
+            published_at: "2026-11-28T10:00:00Z",
+            duration_s: 420,
+            views: 1400,
+            likes: 90,
+            comments: 14,
+            shares: 4,
+            saves: 0,
+            ctr: 0.052,
+            avg_view_duration: 210,
+            engagement_rate: 0.074,
+            provenance: "demo",
+          },
+        });
+      }
+      if (url === "/analytics/retention/v1") {
+        return Promise.resolve({
+          data: {
+            content_id: "v1",
+            title: "Lighting Test",
+            available: true,
+            reason: "Loaded from latest retention snapshot.",
+            bins: [1.0, 0.8, 0.65, 0.52, 0.44],
+            drop_off_pct: 25,
+            early_hook_retention: 0.8,
+          },
+        });
+      }
+      if (url === "/predictions/content/v1") {
+        return Promise.resolve({
+          data: {
+            content_id: "v1",
+            status: "ok",
+            reason: "Pre-publish rolling baseline band.",
+            low: 720,
+            mid: 1200,
+            high: 1920,
+            actual: 1400,
+          },
+        });
+      }
       if (url?.startsWith("/analytics/content")) {
         return Promise.resolve({ data: [] });
+      }
+      if (url === "/ml/forecast/subscribers") {
+        return Promise.resolve({
+          data: { status: "ok", horizon_days: 28, current_followers: 692, low: 705, mid: 730, high: 755 },
+        });
+      }
+      if (url === "/genai/weekly-brief") {
+        return Promise.resolve({
+          data: {
+            available: true,
+            is_demo: true,
+            language: "en",
+            summary: "Weekly Brief: 6420 views recorded.",
+            caveat: "Observed metrics only.",
+          },
+        });
       }
       if (url?.startsWith("/findings")) {
         return Promise.resolve({
@@ -277,11 +341,20 @@ describe("App shell and M2 views", () => {
     expect(await screen.findByText("Platform Metric Availability")).toBeInTheDocument();
   });
 
-  it("renders dashboard with views overview and findings", async () => {
+  it("renders dashboard with full controls, forecast, weekly brief, and video retention drilldown", async () => {
     window.history.pushState({}, "", "/dashboard");
     render(<App />);
     expect(await screen.findByText(/Welcome back, Asha/)).toBeInTheDocument();
     expect(await screen.findByText("Views Overview")).toBeInTheDocument();
+    expect(await screen.findByText("Channel Health & Forecast")).toBeInTheDocument();
+    expect(await screen.findByText(/705–755/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Generate Weekly Brief/i }));
+    expect(await screen.findByText("Weekly Brief: 6420 views recorded.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Lighting Test"));
+    expect(await screen.findByText("Audience Retention Curve")).toBeInTheDocument();
+    expect(await screen.findByText(/Steepest drop ~25% mark/)).toBeInTheDocument();
   });
 
   it("renders AI analytics with transparent health score and findings", async () => {
