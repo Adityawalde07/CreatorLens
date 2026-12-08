@@ -2,7 +2,7 @@ import { ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthShowcaseIllustration } from "../components/illustrations/CreatorIllustrations";
-import { Button, Input, Tabs } from "../components/ui";
+import { Badge, Button, Input, Tabs } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../lib/api";
 import { PRODUCT_NAME } from "../lib/constants";
@@ -197,6 +197,33 @@ export default function AuthPage({ initialMode = "login" }) {
                 onChange={(e) => setTotpCode(e.target.value)}
                 placeholder="123456"
               />
+            )}
+
+            {mode === "login" && import.meta.env.VITE_DEMO_MODE !== "false" && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-button border border-primary/20 bg-bg-soft px-3.5 py-2.5 text-xs">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <Badge tone="primary">Demo data</Badge>
+                    <span className="font-semibold text-ink">Try pre-seeded account</span>
+                  </div>
+                  <p className="text-ink-2">
+                    ID: <code className="font-semibold text-ink">asha@example.com</code> · Password:{" "}
+                    <code className="font-semibold text-ink">CreatorStudio!2026</code>
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setEmail("asha@example.com");
+                    setPassword("CreatorStudio!2026");
+                    setError("");
+                  }}
+                >
+                  Fill Demo
+                </Button>
+              </div>
             )}
 
             <Button type="submit" disabled={submitting} className="w-full">
